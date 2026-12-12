@@ -1,0 +1,1036 @@
+{
+  "venue": "國立臺灣大學綜合體育館（健身中心推估）",
+  "source": "Google Maps Popular Times 7日截圖像素高度反推",
+  "generated_at": "2026-12-12",
+  "capacity": {
+    "optimal": 80,
+    "max": 161
+  },
+  "calibration": {
+    "model": "two_layer_baseline_plus_pe_class",
+    "baseline_range_no_class": [
+      20,
+      50
+    ],
+    "pe_class_addon_people": 30,
+    "formula": "baseline = round(20 + (busyness_pct - 27) / (100 - 27) * 30)",
+    "note": "不含重訓課／體適能課時推估 20–50 人；若有體育課進場則疊加約 +30 人（達 50–80 人）"
+  },
+  "days": {
+    "Mon": {
+      "name_zh": "週一",
+      "hours": [
+        {
+          "hour": 8,
+          "label": "08:00",
+          "open": true,
+          "busyness_pct": 27,
+          "est_people": 20,
+          "est_min": 15,
+          "est_max": 25,
+          "level": "很空"
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "open": true,
+          "busyness_pct": 36,
+          "est_people": 24,
+          "est_min": 19,
+          "est_max": 29,
+          "level": "很空"
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "open": true,
+          "busyness_pct": 47,
+          "est_people": 28,
+          "est_min": 23,
+          "est_max": 33,
+          "level": "舒適"
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "open": true,
+          "busyness_pct": 53,
+          "est_people": 31,
+          "est_min": 26,
+          "est_max": 36,
+          "level": "舒適"
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "open": true,
+          "busyness_pct": 56,
+          "est_people": 32,
+          "est_min": 27,
+          "est_max": 37,
+          "level": "舒適"
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "open": true,
+          "busyness_pct": 59,
+          "est_people": 33,
+          "est_min": 28,
+          "est_max": 38,
+          "level": "舒適"
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "open": true,
+          "busyness_pct": 60,
+          "est_people": 34,
+          "est_min": 29,
+          "est_max": 39,
+          "level": "舒適"
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "open": true,
+          "busyness_pct": 64,
+          "est_people": 35,
+          "est_min": 30,
+          "est_max": 40,
+          "level": "舒適"
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "open": true,
+          "busyness_pct": 70,
+          "est_people": 38,
+          "est_min": 33,
+          "est_max": 43,
+          "level": "適中"
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "open": true,
+          "busyness_pct": 77,
+          "est_people": 41,
+          "est_min": 36,
+          "est_max": 46,
+          "level": "適中"
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "open": true,
+          "busyness_pct": 84,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "open": true,
+          "busyness_pct": 87,
+          "est_people": 45,
+          "est_min": 40,
+          "est_max": 50,
+          "level": "偏多"
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "open": true,
+          "busyness_pct": 83,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "open": true,
+          "busyness_pct": 67,
+          "est_people": 36,
+          "est_min": 31,
+          "est_max": 41,
+          "level": "適中"
+        }
+      ]
+    },
+    "Tue": {
+      "name_zh": "週二",
+      "hours": [
+        {
+          "hour": 8,
+          "label": "08:00",
+          "open": true,
+          "busyness_pct": 47,
+          "est_people": 28,
+          "est_min": 23,
+          "est_max": 33,
+          "level": "舒適"
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "open": true,
+          "busyness_pct": 59,
+          "est_people": 33,
+          "est_min": 28,
+          "est_max": 38,
+          "level": "舒適"
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "open": true,
+          "busyness_pct": 66,
+          "est_people": 36,
+          "est_min": 31,
+          "est_max": 41,
+          "level": "適中"
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "open": true,
+          "busyness_pct": 73,
+          "est_people": 39,
+          "est_min": 34,
+          "est_max": 44,
+          "level": "適中"
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "open": true,
+          "busyness_pct": 74,
+          "est_people": 39,
+          "est_min": 34,
+          "est_max": 44,
+          "level": "適中"
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "open": true,
+          "busyness_pct": 83,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "open": true,
+          "busyness_pct": 83,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "open": true,
+          "busyness_pct": 90,
+          "est_people": 46,
+          "est_min": 41,
+          "est_max": 51,
+          "level": "偏多"
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "open": true,
+          "busyness_pct": 90,
+          "est_people": 46,
+          "est_min": 41,
+          "est_max": 51,
+          "level": "偏多"
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "open": true,
+          "busyness_pct": 96,
+          "est_people": 48,
+          "est_min": 43,
+          "est_max": 53,
+          "level": "偏多"
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "open": true,
+          "busyness_pct": 99,
+          "est_people": 50,
+          "est_min": 45,
+          "est_max": 55,
+          "level": "偏多"
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "open": true,
+          "busyness_pct": 100,
+          "est_people": 50,
+          "est_min": 45,
+          "est_max": 55,
+          "level": "偏多"
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "open": true,
+          "busyness_pct": 90,
+          "est_people": 46,
+          "est_min": 41,
+          "est_max": 51,
+          "level": "偏多"
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "open": true,
+          "busyness_pct": 71,
+          "est_people": 38,
+          "est_min": 33,
+          "est_max": 43,
+          "level": "適中"
+        }
+      ]
+    },
+    "Wed": {
+      "name_zh": "週三",
+      "hours": [
+        {
+          "hour": 8,
+          "label": "08:00",
+          "open": true,
+          "busyness_pct": 50,
+          "est_people": 29,
+          "est_min": 24,
+          "est_max": 34,
+          "level": "舒適"
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "open": true,
+          "busyness_pct": 63,
+          "est_people": 35,
+          "est_min": 30,
+          "est_max": 40,
+          "level": "舒適"
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "open": true,
+          "busyness_pct": 70,
+          "est_people": 38,
+          "est_min": 33,
+          "est_max": 43,
+          "level": "適中"
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "open": true,
+          "busyness_pct": 73,
+          "est_people": 39,
+          "est_min": 34,
+          "est_max": 44,
+          "level": "適中"
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "open": true,
+          "busyness_pct": 74,
+          "est_people": 39,
+          "est_min": 34,
+          "est_max": 44,
+          "level": "適中"
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "open": true,
+          "busyness_pct": 77,
+          "est_people": 41,
+          "est_min": 36,
+          "est_max": 46,
+          "level": "適中"
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "open": true,
+          "busyness_pct": 81,
+          "est_people": 42,
+          "est_min": 37,
+          "est_max": 47,
+          "level": "適中"
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "open": true,
+          "busyness_pct": 86,
+          "est_people": 44,
+          "est_min": 39,
+          "est_max": 49,
+          "level": "偏多"
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "open": true,
+          "busyness_pct": 86,
+          "est_people": 44,
+          "est_min": 39,
+          "est_max": 49,
+          "level": "偏多"
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "open": true,
+          "busyness_pct": 93,
+          "est_people": 47,
+          "est_min": 42,
+          "est_max": 52,
+          "level": "偏多"
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "open": true,
+          "busyness_pct": 96,
+          "est_people": 48,
+          "est_min": 43,
+          "est_max": 53,
+          "level": "偏多"
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "open": true,
+          "busyness_pct": 99,
+          "est_people": 50,
+          "est_min": 45,
+          "est_max": 55,
+          "level": "偏多"
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "open": true,
+          "busyness_pct": 90,
+          "est_people": 46,
+          "est_min": 41,
+          "est_max": 51,
+          "level": "偏多"
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "open": true,
+          "busyness_pct": 70,
+          "est_people": 38,
+          "est_min": 33,
+          "est_max": 43,
+          "level": "適中"
+        }
+      ]
+    },
+    "Thu": {
+      "name_zh": "週四",
+      "hours": [
+        {
+          "hour": 8,
+          "label": "08:00",
+          "open": true,
+          "busyness_pct": 49,
+          "est_people": 29,
+          "est_min": 24,
+          "est_max": 34,
+          "level": "舒適"
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "open": true,
+          "busyness_pct": 60,
+          "est_people": 34,
+          "est_min": 29,
+          "est_max": 39,
+          "level": "舒適"
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "open": true,
+          "busyness_pct": 67,
+          "est_people": 36,
+          "est_min": 31,
+          "est_max": 41,
+          "level": "適中"
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "open": true,
+          "busyness_pct": 70,
+          "est_people": 38,
+          "est_min": 33,
+          "est_max": 43,
+          "level": "適中"
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "open": true,
+          "busyness_pct": 71,
+          "est_people": 38,
+          "est_min": 33,
+          "est_max": 43,
+          "level": "適中"
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "open": true,
+          "busyness_pct": 73,
+          "est_people": 39,
+          "est_min": 34,
+          "est_max": 44,
+          "level": "適中"
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "open": true,
+          "busyness_pct": 76,
+          "est_people": 40,
+          "est_min": 35,
+          "est_max": 45,
+          "level": "適中"
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "open": true,
+          "busyness_pct": 83,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "open": true,
+          "busyness_pct": 86,
+          "est_people": 44,
+          "est_min": 39,
+          "est_max": 49,
+          "level": "偏多"
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "open": true,
+          "busyness_pct": 89,
+          "est_people": 45,
+          "est_min": 40,
+          "est_max": 50,
+          "level": "偏多"
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "open": true,
+          "busyness_pct": 93,
+          "est_people": 47,
+          "est_min": 42,
+          "est_max": 52,
+          "level": "偏多"
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "open": true,
+          "busyness_pct": 93,
+          "est_people": 47,
+          "est_min": 42,
+          "est_max": 52,
+          "level": "偏多"
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "open": true,
+          "busyness_pct": 87,
+          "est_people": 45,
+          "est_min": 40,
+          "est_max": 50,
+          "level": "偏多"
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "open": true,
+          "busyness_pct": 67,
+          "est_people": 36,
+          "est_min": 31,
+          "est_max": 41,
+          "level": "適中"
+        }
+      ]
+    },
+    "Fri": {
+      "name_zh": "週五",
+      "hours": [
+        {
+          "hour": 8,
+          "label": "08:00",
+          "open": true,
+          "busyness_pct": 31,
+          "est_people": 22,
+          "est_min": 17,
+          "est_max": 27,
+          "level": "很空"
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "open": true,
+          "busyness_pct": 37,
+          "est_people": 24,
+          "est_min": 19,
+          "est_max": 29,
+          "level": "很空"
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "open": true,
+          "busyness_pct": 41,
+          "est_people": 26,
+          "est_min": 21,
+          "est_max": 31,
+          "level": "很空"
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "open": true,
+          "busyness_pct": 44,
+          "est_people": 27,
+          "est_min": 22,
+          "est_max": 32,
+          "level": "很空"
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "open": true,
+          "busyness_pct": 49,
+          "est_people": 29,
+          "est_min": 24,
+          "est_max": 34,
+          "level": "舒適"
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "open": true,
+          "busyness_pct": 53,
+          "est_people": 31,
+          "est_min": 26,
+          "est_max": 36,
+          "level": "舒適"
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "open": true,
+          "busyness_pct": 56,
+          "est_people": 32,
+          "est_min": 27,
+          "est_max": 37,
+          "level": "舒適"
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "open": true,
+          "busyness_pct": 60,
+          "est_people": 34,
+          "est_min": 29,
+          "est_max": 39,
+          "level": "舒適"
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "open": true,
+          "busyness_pct": 63,
+          "est_people": 35,
+          "est_min": 30,
+          "est_max": 40,
+          "level": "舒適"
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "open": true,
+          "busyness_pct": 64,
+          "est_people": 35,
+          "est_min": 30,
+          "est_max": 40,
+          "level": "舒適"
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "open": true,
+          "busyness_pct": 66,
+          "est_people": 36,
+          "est_min": 31,
+          "est_max": 41,
+          "level": "適中"
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "open": true,
+          "busyness_pct": 64,
+          "est_people": 35,
+          "est_min": 30,
+          "est_max": 40,
+          "level": "舒適"
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "open": true,
+          "busyness_pct": 59,
+          "est_people": 33,
+          "est_min": 28,
+          "est_max": 38,
+          "level": "舒適"
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "open": true,
+          "busyness_pct": 47,
+          "est_people": 28,
+          "est_min": 23,
+          "est_max": 33,
+          "level": "舒適"
+        }
+      ]
+    },
+    "Sat": {
+      "name_zh": "週六",
+      "hours": [
+        {
+          "hour": 8,
+          "label": "08:00",
+          "open": false,
+          "busyness_pct": 0,
+          "est_people": null,
+          "est_min": null,
+          "est_max": null,
+          "level": "閉館"
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "open": true,
+          "busyness_pct": 40,
+          "est_people": 25,
+          "est_min": 20,
+          "est_max": 30,
+          "level": "很空"
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "open": true,
+          "busyness_pct": 49,
+          "est_people": 29,
+          "est_min": 24,
+          "est_max": 34,
+          "level": "舒適"
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "open": true,
+          "busyness_pct": 54,
+          "est_people": 31,
+          "est_min": 26,
+          "est_max": 36,
+          "level": "舒適"
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "open": true,
+          "busyness_pct": 59,
+          "est_people": 33,
+          "est_min": 28,
+          "est_max": 38,
+          "level": "舒適"
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "open": true,
+          "busyness_pct": 63,
+          "est_people": 35,
+          "est_min": 30,
+          "est_max": 40,
+          "level": "舒適"
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "open": true,
+          "busyness_pct": 71,
+          "est_people": 38,
+          "est_min": 33,
+          "est_max": 43,
+          "level": "適中"
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "open": true,
+          "busyness_pct": 77,
+          "est_people": 41,
+          "est_min": 36,
+          "est_max": 46,
+          "level": "適中"
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "open": true,
+          "busyness_pct": 83,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "open": true,
+          "busyness_pct": 83,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "open": true,
+          "busyness_pct": 74,
+          "est_people": 39,
+          "est_min": 34,
+          "est_max": 44,
+          "level": "適中"
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "open": true,
+          "busyness_pct": 64,
+          "est_people": 35,
+          "est_min": 30,
+          "est_max": 40,
+          "level": "舒適"
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "open": true,
+          "busyness_pct": 54,
+          "est_people": 31,
+          "est_min": 26,
+          "est_max": 36,
+          "level": "舒適"
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "open": true,
+          "busyness_pct": 44,
+          "est_people": 27,
+          "est_min": 22,
+          "est_max": 32,
+          "level": "很空"
+        }
+      ]
+    },
+    "Sun": {
+      "name_zh": "週日",
+      "hours": [
+        {
+          "hour": 8,
+          "label": "08:00",
+          "open": false,
+          "busyness_pct": 0,
+          "est_people": null,
+          "est_min": null,
+          "est_max": null,
+          "level": "閉館"
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "open": true,
+          "busyness_pct": 47,
+          "est_people": 28,
+          "est_min": 23,
+          "est_max": 33,
+          "level": "舒適"
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "open": true,
+          "busyness_pct": 60,
+          "est_people": 34,
+          "est_min": 29,
+          "est_max": 39,
+          "level": "舒適"
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "open": true,
+          "busyness_pct": 67,
+          "est_people": 36,
+          "est_min": 31,
+          "est_max": 41,
+          "level": "適中"
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "open": true,
+          "busyness_pct": 76,
+          "est_people": 40,
+          "est_min": 35,
+          "est_max": 45,
+          "level": "適中"
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "open": true,
+          "busyness_pct": 81,
+          "est_people": 42,
+          "est_min": 37,
+          "est_max": 47,
+          "level": "適中"
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "open": true,
+          "busyness_pct": 83,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "open": true,
+          "busyness_pct": 83,
+          "est_people": 43,
+          "est_min": 38,
+          "est_max": 48,
+          "level": "偏多"
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "open": true,
+          "busyness_pct": 74,
+          "est_people": 39,
+          "est_min": 34,
+          "est_max": 44,
+          "level": "適中"
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "open": true,
+          "busyness_pct": 66,
+          "est_people": 36,
+          "est_min": 31,
+          "est_max": 41,
+          "level": "適中"
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "open": false,
+          "busyness_pct": 0,
+          "est_people": null,
+          "est_min": null,
+          "est_max": null,
+          "level": "閉館"
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "open": false,
+          "busyness_pct": 0,
+          "est_people": null,
+          "est_min": null,
+          "est_max": null,
+          "level": "閉館"
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "open": false,
+          "busyness_pct": 0,
+          "est_people": null,
+          "est_min": null,
+          "est_max": null,
+          "level": "閉館"
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "open": false,
+          "busyness_pct": 0,
+          "est_people": null,
+          "est_min": null,
+          "est_max": null,
+          "level": "閉館"
+        }
+      ]
+    }
+  }
+}
