@@ -23387,6 +23387,37 @@
     .hj-man-restart-btn:active {
       transform: scale(0.98);
     }
+    .hj-man-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .hj-man-quick-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      color: #C2410C;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .hj-man-quick-btn:active {
+      background: #FFEDD5;
+      transform: scale(0.97);
+    }
+    .hj-man-quick-btn.is-dark {
+      background: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+    }
   </style>
 
   <!-- ================= MODULE 24B: INTERACTIVE TUTORIAL & SEARCHABLE MANUAL ENGINE (ADDITIVE-ONLY, PURE ES5) ================= -->
@@ -23409,8 +23440,9 @@
           manActiveSec: 'sec_overview',
           manSpyRaf: 0,
           manSpyLocked: false,
-          manSpyLockTimer: null,
-          manSpyLockUntilScroll: false
+          manSpyLockUntilScroll: false,
+          tutPosTimer1: null,
+          tutPosTimer2: null
         };
 
         function esc(s) {
@@ -23445,17 +23477,17 @@
           try { window.localStorage.removeItem(ONBOARD_KEY); } catch (e) {}
         }
 
-        /* ---------- 7 Interactive Tutorial Steps ---------- */
+        /* ---------- 9 Interactive Tutorial Steps ---------- */
         var TUT_STEPS = [
           {
             id: 'welcome',
             loc: '歡迎使用',
             title: '歡迎來到「台大人how健？」',
-            desc: '專為台大新體與大安運動中心打造的健身助手。接下來 1 分鐘帶你快速認識各大功能與按鈕位置！',
+            desc: '專為台大新體與大安運動中心打造的健身助手。接下來 1 分鐘帶你快速認識各大功能、雲端登入、AI 設定與回報位置！',
             bullets: [
               '台大健身房提供互動平面圖與預估人流；切換至大安運動中心可瀏覽該場館器材清單',
-              '內建 850+ 動作簡圖、一鍵換台練與器材座椅筆記',
-              '整合在地餐點 3 秒記帳、每週肌群熱圖與戰報卡'
+              '內建 850+ 動作簡圖、一鍵換台練、器材座椅筆記與 3 秒在地飲食記帳',
+              '支援 Google／Email 雲端同步、免費 Gemini AI 拍照辨識與免登入問題回報'
             ],
             tab: 'saved',
             selector: null,
@@ -23496,7 +23528,7 @@
             bullets: [
               '超商外食快選：內建 48+ 超商、台大 118 巷、公館與健康餐盒',
               '支援 0.5 / 1 / 1.5 份與「少飯 / 去皮」即時扣熱量，也能「＋ 自訂常吃」',
-              '支援「拍照 AI 分析」（需於設定填入免費 Gemini API Key）與手動輸入'
+              '支援「拍照 AI 分析」（依後續步驟設定免費 Gemini API Key 即可解鎖）與手動輸入'
             ],
             tab: 'saved',
             subTab: 'diet',
@@ -23509,7 +23541,7 @@
             desc: '點底部「場館器材」可切換「台大健身房」與「大安運動中心」：',
             bullets: [
               '台大預估人流卡片：依五階顏色（寬敞／適中／偏擠／爆滿）顯示推估人數',
-              '自動提醒體育課進場（+30 人）與下課散場時間，支援現場一鍵回報',
+              '自動提醒體育課進場（+30 人）與下課散場時間，點「📍 我在現場・回報人流」可回報（附 4 秒取消防誤觸）',
               '台大健身房提供互動平面圖（點擊器材方框即預覽動作與筆記）；切換至大安運動中心可瀏覽該場館器材清單'
             ],
             tab: 'venue',
@@ -23521,7 +23553,7 @@
             title: '器材總覽與 850+ 動作庫',
             desc: '想查特定動作或拍器材辨識，就到「器材總覽」與「動作庫」：',
             bullets: [
-              '器材總覽：可展開「拍器材辨識」拍照比對場館機台',
+              '器材總覽：可展開「拍器材辨識」拍照比對場館機台（亦提供免 Key 特徵快選）',
               '動作庫：850+ 動作簡圖、肌群與場館快篩，右上角支援中／英一鍵切換',
               '點進任一動作可看步驟與動畫，並直接編輯該器材的個人調整筆記'
             ],
@@ -23529,21 +23561,57 @@
             selector: '.nav-item[data-tab="library"]'
           },
           {
-            id: 'top_tools',
-            loc: '右上角工具列',
-            title: '設定與說明書隨時在這裡',
-            desc: '右上角有兩個常駐工具按鈕，隨時可以調整偏好或回來查閱操作說明：',
+            id: 'cloud_login',
+            loc: '⚙ 設定 → 系統與資料',
+            title: '☁️ 雲端登入同步：換手機不掉資料',
+            desc: '平常免登入就能直接用！已為你打開「設定 → 系統與資料」，最上方就是雲端同步卡片：',
             bullets: [
-              '📖 說明書：隨時開啟可搜尋的完整功能說明書，也可重播本導覽',
-              '⚙ 設定：TDEE 試算、重量步進、Gemini API Key 教學、資料備份與系統健康檢測'
+              '點「使用 Google 帳號一鍵同步」（最推薦）或展開「改用 Email 免密碼登入」',
+              '登入一次即自動保持連線，重開免重複登入；訓練、飲食、常吃餐點與器材座椅筆記會背景自動備份',
+              '雲端受 RLS 隱私隔離僅本人可存取，個人 Gemini API Key 絕不上傳雲端'
             ],
             tab: 'saved',
-            selector: '.top-actions',
+            openSettings: 'setSecSystem',
+            expandAdv: false,
+            selectors: ['#hjSdCard1Cloud', '#hjCloudSyncCard', '#setSecSystem'],
+            selector: '#hjSdCard1Cloud'
+          },
+          {
+            id: 'ai_setup',
+            loc: '⚙ 設定 → 系統與資料 → 🛠️ 進階設定',
+            title: '🤖 免費安裝 AI 功能（拍照算熱量＆辨識器材）',
+            desc: '已幫你展開「🛠️ 進階設定」，只要 1 分鐘設定免費 Gemini API Key，即可解鎖拍照算熱量與拍器材辨識：',
+            bullets: [
+              '前往 Google AI Studio 用個人 Gmail 登入，點 Get API key → Create API key 取得 AIza 開頭金鑰',
+              '貼回此處「🔑 API 與動作庫設定」輸入框並按「儲存 API 設定」立即啟用',
+              '金鑰僅儲存在你本機瀏覽器（localStorage），絕不上傳雲端或外流'
+            ],
+            tab: 'saved',
+            openSettings: 'setSecSystem',
+            expandAdv: true,
+            selectors: ['#hjSdAdvDetails .hj-sd-subsec', '#hjSdAdvDetails', '#cfgApiKey', '#setSecSystem'],
+            selector: '#hjSdAdvDetails .hj-sd-subsec'
+          },
+          {
+            id: 'report_and_tools',
+            loc: '⚙ 設定 → 系統與資料 → 🐛 問題回報',
+            title: '🐛 問題回報系統與 📖 說明書隨時待命',
+            desc: '遇到器材資訊有誤、版面異常或有功能建議，免登入就能直接在此卡片回報給開發者：',
+            bullets: [
+              '點「🐛 開啟回報錯誤系統」填寫表單並可附截圖，送出自動加密傳送至後台（斷網會自動補傳）',
+              '在器材預覽或動作詳情頁點「⚑ 回報資訊有誤」，也會自動帶入該項目名稱',
+              '隨時點右上角「📖 說明書」可搜尋完整操作手冊、AI 安裝教學或重播本導覽'
+            ],
+            tab: 'saved',
+            openSettings: 'setSecSystem',
+            expandAdv: false,
+            selectors: ['#hjSdCard3Report', '#openReportSysBtn', '#setSecSystem'],
+            selector: '#hjSdCard3Report',
             showManualBtn: true
           }
         ];
 
-        /* ---------- 7 Detailed Manual Chapters ---------- */
+        /* ---------- 10 Detailed Manual Chapters ---------- */
         var MANUAL_SECTIONS = [
           {
             id: 'sec_overview',
@@ -23551,7 +23619,7 @@
             title: '1. 介面總覽與按鈕地圖',
             keywords: '按鈕 位置 導覽 分頁 健身清單 場館器材 器材總覽 動作庫 設定 說明書',
             html:
-              '<p>App 採用單手友善的四分頁底部導覽與頂部工具列設計：</p>' +
+              '<p>App 採用單手友善的四分頁底部導覽與頂部工具列設計，且四大分頁各自獨立記憶捲動位置（重開預設置頂）：</p>' +
               '<table class="hj-man-table">' +
                 '<thead><tr><th>位置</th><th>按鈕名稱</th><th>主要功能</th></tr></thead>' +
                 '<tbody>' +
@@ -23559,7 +23627,7 @@
                   '<tr><td>底部第 2 格</td><td><strong>場館器材</strong></td><td>台大互動平面圖與預估人流；切換大安運動中心瀏覽器材清單</td></tr>' +
                   '<tr><td>底部第 3 格</td><td><strong>器材總覽</strong></td><td>48 項台大／大安商用器材總覽、拍器材 AI 辨識</td></tr>' +
                   '<tr><td>底部第 4 格</td><td><strong>動作庫</strong></td><td>850+ 動作簡圖、場館／肌群篩選、中英切換</td></tr>' +
-                  '<tr><td>右上角</td><td><strong>📖 說明書 / ⚙ 設定</strong></td><td>可搜尋操作手冊、重播導覽、TDEE、API Key 與備份</td></tr>' +
+                  '<tr><td>右上角</td><td><strong>📖 說明書 / ⚙ 設定</strong></td><td>可搜尋操作手冊、雲端登入同步、AI 金鑰設定、問題回報與健康檢測</td></tr>' +
                 '</tbody>' +
               '</table>'
           },
@@ -23592,7 +23660,7 @@
             html:
               '<ul>' +
                 '<li><strong>⇄ 換台練（一鍵換替代動作）</strong>：尖峰時段器材排隊時，點今日訓練卡片右上角 <code>⇄ 換台練</code>，系統會優先列出<strong>同場館、同主練肌群、不同器材</strong>的替代動作。一鍵替換後保留原組數並帶入上次歷史重量，上方提供 <strong>5 秒「復原」按鈕</strong>。</li>' +
-                '<li><strong>⚙ 器材個人調整筆記</strong>：在今日訓練卡片、動作詳情頁或場館器材抽屜點擊 <code>＋ 器材調整筆記</code>，可分別儲存「台大專屬 / 大安專屬 / 全場館通用」的座椅格數、靠墊與插銷設定，下次練同一台器材自動顯示。</li>' +
+                '<li><strong>⚙ 器材個人調整筆記</strong>：在今日訓練卡片、動作詳情頁或場館器材抽屜點擊 <code>＋ 器材調整筆記</code>，可分別儲存「台大專屬 / 大安專屬 / 全場館通用」的座椅格數、靠墊與插銷設定，下次練同一台器材自動顯示（登入雲端帳號後會自動同步）。</li>' +
               '</ul>'
           },
           {
@@ -23617,39 +23685,168 @@
                 '<li><strong>營養摘要與飲水追蹤</strong>：即時計算今日熱量、蛋白質缺口與飲水量，並依缺口給予下一餐建議。</li>' +
                 '<li><strong>超商外食 3 秒快選</strong>：整合於「記錄今日飲食 → 超商外食快選」，內建 48+ 項超商、台大 118 巷、公館水源、健康餐盒與高蛋白補品，支援 <code>0.5份 / 1份 / 1.5份</code> 與 <code>少飯 -80kcal</code>、<code>去皮 -60kcal</code> 即時換算，點擊 <code>+ 記錄</code> 會跳出深色「已加入」提示。</li>' +
                 '<li><strong>＋ 自訂常吃</strong>：可將常吃的私房便當或乳清存入「我的常吃」分類，下次一點即記。</li>' +
-                '<li><strong>拍照 AI 分析</strong>：至右上角 <code>⚙ 設定</code> 填入個人免費 Gemini API Key 後，即可拍照估算便當熱量與三大營養素。</li>' +
+                '<li><strong>拍照 AI 分析</strong>：完成下方第 8 章「免費取得 Gemini API Key」設定後，即可直接拍便當估算熱量與三大營養素。</li>' +
               '</ul>'
           },
           {
             id: 'sec_crowd',
             chip: '台大人流',
             title: '6. 台大預估人流（三層模型）與場館器材查詢',
-            keywords: '預估人流 台大 大安 擁擠度 顏色 寬敞 適中 偏擠 爆滿 體育課 重訓課 保養日 休館 平面圖 器材清單',
+            keywords: '預估人流 台大 大安 擁擠度 顏色 寬敞 適中 偏擠 爆滿 體育課 重訓課 保養日 休館 平面圖 器材清單 防誤觸',
             html:
               '<ul>' +
-                '<li><strong>Layer 0 營業與保養判斷</strong>：依台灣時間自動判斷平日 08:00–21:30、週六 09:00–21:30、週日 09:00–17:30 及每月第四個星期一 17:00 前休館保養；閉館前 30 分鐘顯示「即將清場」。</li>' +
-                '<li><strong>Layer 1 + 2 趨勢與課表疊加</strong>：結合無課歷史趨勢（20–50 人）與臺大重訓／體適能課程表，上課時段自動疊加 +30 人並顯示下課散場時間。</li>' +
-                '<li><strong>Layer 3 現場一鍵回報與五階顏色</strong>：45 分鐘內有現場回報時優先顯示；卡片左側色條與進度條依 <code>寬敞(綠)</code>、<code>適中(黃)</code>、<code>偏擠(橘)</code>、<code>爆滿(紅)</code>、<code>閉館(灰)</code> 標示擁擠度。</li>' +
-                '<li><strong>台大互動平面圖與大安器材清單</strong>：台大健身房提供互動平面圖（點擊任一器材方框即可預覽動作與個人調整筆記，支援縮放與直／橫式切換）；切換至大安運動中心則可瀏覽該場館器材清單與部位篩選。</li>' +
+                '<li><strong>三層推估模型</strong>：整合「開館／每月第四個週一保養日判斷」、「7×14 歷史趨勢基線」、「台大體育課程進場（+30 人）」與「45 分鐘內現場回報」，依<strong>寬敞（綠）／適中（黃）／偏擠（橘）／爆滿（紅）</strong>呈現預估人數。</li>' +
+                '<li><strong>防誤觸現場回報</strong>：點卡片底部 <code>📍 我在現場・回報人流</code> 展開選項，點擊後設有 <strong>4 秒可取消倒數</strong>與 <strong>15 分鐘單裝置冷卻</strong>，避免誤觸或洗版。</li>' +
+                '<li><strong>場館平面圖與器材清單</strong>：台大健身房提供可縮放、切換直／橫式的 L 型互動平面圖（點擊器材方框即預覽動作與調整筆記）；切換至「大安運動中心」則可瀏覽 18 項商用器材清單與適用動作。</li>' +
               '</ul>'
           },
           {
-            id: 'sec_faq',
-            chip: '動作庫・FAQ',
-            title: '7. 動作庫、設定工具與常見問題（FAQ）',
-            keywords: '動作庫 簡圖 中英切換 備份 localStorage 資料遺失 匯出 JSON 回報錯誤 健康檢測 API Key',
+            id: 'sec_cloud_login',
+            chip: '雲端登入',
+            title: '7. 雲端帳號登入與跨裝置同步',
+            keywords: '登入 同步 雲端 Google Email 帳號 換手機 備份 還原 RLS 隱私權',
             html:
               '<ul>' +
-                '<li><strong>動作庫中英切換</strong>：在「動作庫」右上角點 <code>中文 / EN</code> 可即時切換動作名稱與篩選標籤。</li>' +
-                '<li><strong>資料儲存在哪裡？</strong>：目前所有訓練、飲食與器材筆記皆儲存在本機瀏覽器（<code>localStorage</code>），建議定期至 <code>⚙ 設定 → 匯出全部資料 (JSON)</code> 備份，以防瀏覽器清理快取。</li>' +
-                '<li><strong>遇到異常或資訊有誤</strong>：可至 <code>⚙ 設定 → 🐛 開啟回報錯誤系統</code> 或執行「系統健康自我檢測」確認各模組狀態。</li>' +
+                '<li><strong>免登入即可用，登入更安心</strong>：所有功能皆可免登入使用；綁定帳號後，訓練紀錄、課表模板、飲食與「我的常吃」、器材調整筆記會自動在背景同步至 Supabase 雲端。</li>' +
+                '<li><strong>支援兩種登入方式</strong>：到 <code>⚙ 設定 → 系統與資料</code>，點 <strong>「使用 Google 帳號一鍵同步」</strong>（最快速、免記密碼），或展開「改用 Email 免密碼登入」收取一次性驗證連結。</li>' +
+                '<li><strong>自動保持登入</strong>：登入一次即記住連線狀態，關掉網頁或重開手機皆免重複登入（iOS 建議「加入主畫面」避免 Safari 清除本機資料）。</li>' +
+                '<li><strong>隱私與金鑰隔離</strong>：雲端資料受 RLS 保護僅限本人存取，個人 Gemini API Key 嚴格留存於本機，絕不上傳雲端。</li>' +
+              '</ul>' +
+              '<div class="hj-man-quick-row">' +
+                '<button class="hj-man-quick-btn is-dark" data-hj-man-act="goCloudSync" type="button">☁️ 前往雲端帳號同步設定</button>' +
+              '</div>'
+          },
+          {
+            id: 'sec_ai_setup',
+            chip: 'AI 安裝教學',
+            title: '8. AI 功能安裝教學（免費取得 Gemini API Key）',
+            keywords: 'AI 安裝 教學 Gemini API Key 免費 Google AI Studio 拍照 算熱量 辨識器材 額度',
+            html:
+              '<p>設定個人免費的 Gemini API Key 後，即可解鎖<strong>「飲食系統 → 拍照 AI 分析（估算熱量與三大營養素）」</strong>與<strong>「器材總覽 → 拍器材辨識」</strong>兩大功能：</p>' +
+              '<ul>' +
+                '<li><strong>步驟 1</strong>：點擊下方按鈕前往 <strong>Google AI Studio</strong>，使用一般個人 Gmail 登入（部分學校／公司 G Suite 帳號可能未開放）。</li>' +
+                '<li><strong>步驟 2</strong>：點擊 <code>Get API key</code> → <code>Create API key</code>，選擇或建立專案後，複製產生的 <code>AIza...</code> 開頭金鑰。</li>' +
+                '<li><strong>步驟 3</strong>：回到 App 點右上角 <code>⚙ 設定 → 系統與資料</code>，展開 <code>🛠️ 進階設定</code>，將金鑰貼入「🔑 API 與動作庫設定」輸入框後按 <strong>「儲存 API 設定」</strong> 即可啟用。</li>' +
+                '<li><strong>安全提醒</strong>：金鑰僅保存在你目前裝置的瀏覽器（<code>localStorage</code>），不會上傳至任何伺服器，請勿截圖外流。</li>' +
+              '</ul>' +
+              '<div class="hj-man-quick-row">' +
+                '<a class="hj-man-quick-btn is-dark" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">🔑 前往 Google AI Studio 取得金鑰 ↗</a>' +
+                '<button class="hj-man-quick-btn" data-hj-man-act="goAiSetup" type="button">⚙ 直接打開 API Key 設定欄</button>' +
+              '</div>'
+          },
+          {
+            id: 'sec_bug_report',
+            chip: '問題回報',
+            title: '9. 問題與錯誤回報系統',
+            keywords: '回報 錯誤 Bug 問題 建議 截圖 後台 補傳 歷史紀錄 資訊有誤',
+            html:
+              '<ul>' +
+                '<li><strong>三個快速回報入口</strong>：① <code>⚙ 設定 → 系統與資料 → 🐛 開啟回報錯誤系統</code>；② 器材預覽抽屜或動作詳情頁點 <code>⚑ 回報資訊有誤</code>（會自動帶入該器材或動作名稱）；③ 若遇到執行期異常橫幅，可直接點「一鍵回報此異常」。</li>' +
+                '<li><strong>免登入自動傳送後台</strong>：填寫分類、嚴重程度、問題描述（可選附自動壓縮截圖）並送出後，系統除保存於本機外，會自動加密傳送至開發者 Supabase 後台；若當下斷網會暫存於待補傳佇列，恢復連線後自動補傳。</li>' +
+                '<li><strong>隱私保護</strong>：自動附加的系統診斷快照已嚴格過濾任何 API Key 與 Token，絕不外洩個人金鑰。</li>' +
+              '</ul>' +
+              '<div class="hj-man-quick-row">' +
+                '<button class="hj-man-quick-btn is-dark" data-hj-man-act="goBugReport" type="button">🐛 立即開啟回報錯誤系統</button>' +
+              '</div>'
+          },
+          {
+            id: 'sec_settings_faq',
+            chip: '設定與 FAQ',
+            title: '10. 設定、健身工具與常見問題（FAQ）',
+            keywords: '設定 槓片配重 1RM 估算器 提示音 精簡模式 防休眠 匯出 備份 重置 健康檢測 FAQ 常見問題',
+            html:
+              '<ul>' +
+                '<li><strong>內建健身小工具</strong>：在 <code>⚙ 設定 → 健身工具</code> 提供「槓片配重計算器（自動帶入空槓重量）」與「1RM 最大肌力估算器（Epley 公式與 70%–95% 對照表）」。</li>' +
+                '<li><strong>個人化與訓練偏好</strong>：可自訂主題色、預設場館、kg/lb 單位、組間休息秒數、提示音色、精簡排版模式與訓練防休眠（Wake Lock）。</li>' +
+                '<li><strong>本機備份與健康檢測</strong>：於「系統與資料」可一鍵複製本週訓練摘要、匯出 CSV／JSON 備份；展開「進階設定」可執行「系統健康自我檢測」確認全站模組皆為綠燈。</li>' +
               '</ul>'
           }
         ];
 
-        /* ---------- Helper: Safe Tab Switching ---------- */
+        /* ---------- Helper: Safe Tab & Settings Switching ---------- */
+        function findStepTargetEl(step) {
+          if (!step) return null;
+          var list = (step.selectors && step.selectors.length)
+            ? step.selectors
+            : (step.selector ? [step.selector] : []);
+          for (var i = 0; i < list.length; i++) {
+            if (!list[i]) continue;
+            var el = document.querySelector(list[i]);
+            if (el) {
+              var r = el.getBoundingClientRect();
+              if (r.width > 4 && r.height > 4) return el;
+            }
+          }
+          return null;
+        }
+
+        function highlightSettingsNavPill(secId) {
+          var nav = document.getElementById('setQuickNav');
+          if (!nav) return;
+          var activeBtn = null;
+          var btns = nav.querySelectorAll('[data-set-jump]');
+          for (var i = 0; i < btns.length; i++) {
+            var on = btns[i].getAttribute('data-set-jump') === secId;
+            btns[i].classList.toggle('active', on);
+            if (on) activeBtn = btns[i];
+          }
+          if (activeBtn) {
+            var left = Math.max(0, activeBtn.offsetLeft - (nav.clientWidth - activeBtn.offsetWidth) / 2);
+            try { nav.scrollLeft = left; } catch (e) {}
+          }
+        }
+
+        function scrollSettingsToStepTarget(step) {
+          var scrollEl = document.getElementById('setModalScroll');
+          if (!scrollEl) return;
+          var targetEl = findStepTargetEl(step) || document.getElementById(step.openSettings || 'setSecSystem');
+          if (!targetEl) return;
+          var sRect = scrollEl.getBoundingClientRect();
+          var tRect = targetEl.getBoundingClientRect();
+          var targetTop = Math.max(0, scrollEl.scrollTop + (tRect.top - sRect.top) - 12);
+          scrollEl.scrollTop = targetTop;
+        }
+
+        function closeSettingsForTour() {
+          var advDet = document.getElementById('hjSdAdvDetails');
+          if (advDet) advDet.open = false;
+          var setModal = document.getElementById('settingsModal');
+          if (setModal) setModal.classList.add('hidden');
+        }
+
+        function returnToHomePage() {
+          closeSettingsForTour();
+          var savedNav = document.querySelector('.nav-item[data-tab="saved"]');
+          if (savedNav) savedNav.click();
+          setTimeout(function () {
+            var planSub = document.querySelector('#tab-saved [data-tr-sub="plan"]');
+            if (planSub && !planSub.classList.contains('active')) planSub.click();
+            try { window.scrollTo(0, 0); } catch (e) {}
+          }, 30);
+        }
+
         function navigateForStep(step) {
           if (!step) return;
+          if (step.openSettings) {
+            var setModal = document.getElementById('settingsModal');
+            var needOpen = !!(setModal && setModal.classList.contains('hidden'));
+            if (needOpen) {
+              var openSetBtn = document.getElementById('openSettingsBtn');
+              if (openSetBtn) openSetBtn.click();
+              else if (setModal) setModal.classList.remove('hidden');
+            }
+            if (HJ.SettingsSysDataLayout && typeof HJ.SettingsSysDataLayout.reorganize === 'function') {
+              HJ.SettingsSysDataLayout.reorganize();
+            }
+            var advDet = document.getElementById('hjSdAdvDetails');
+            if (advDet) advDet.open = !!step.expandAdv;
+            highlightSettingsNavPill(step.openSettings);
+            scrollSettingsToStepTarget(step);
+            return;
+          }
+
+          /* Steps 1-6: make sure Settings Modal is closed before showing main tabs */
+          closeSettingsForTour();
           if (step.tab) {
             var navBtn = document.querySelector('.nav-item[data-tab="' + step.tab + '"]');
             if (navBtn && !navBtn.classList.contains('active')) navBtn.click();
@@ -23697,14 +23894,36 @@
 
           var vw = window.innerWidth || 375;
           var vh = window.innerHeight || 667;
-          var navTop = getBottomNavTop();
-          var targetEl = step.selector ? document.querySelector(step.selector) : null;
+          var bottomSafe = step.openSettings ? (vh - 12) : getBottomNavTop();
+          if (step.openSettings) {
+            scrollSettingsToStepTarget(step);
+          }
+
+          var targetEl = findStepTargetEl(step);
           var rect = null;
 
           if (targetEl) {
             var r = targetEl.getBoundingClientRect();
-            if (r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < vh) {
-              rect = r;
+            var topBound = 4;
+            var botBound = vh - 4;
+            if (step.openSettings) {
+              var sScroll = document.getElementById('setModalScroll');
+              if (sScroll) {
+                var sr = sScroll.getBoundingClientRect();
+                topBound = Math.max(4, sr.top + 2);
+                botBound = Math.min(vh - 4, sr.bottom - 2);
+              }
+            }
+            var cTop = Math.max(topBound, r.top);
+            var cBot = Math.min(botBound, r.bottom);
+            if (r.width > 4 && (cBot - cTop) > 12) {
+              rect = {
+                left: r.left,
+                top: cTop,
+                width: r.width,
+                height: cBot - cTop,
+                bottom: cBot
+              };
             }
           }
 
@@ -23725,15 +23944,17 @@
             bd.style.background = 'transparent';
 
             var cx = Math.max(12, Math.min(vw - cardW - 12, rect.left + rect.width / 2 - cardW / 2));
+            var spaceBelow = bottomSafe - (rect.bottom + 14);
+            var spaceAbove = rect.top - 14 - 12;
             var cy;
             if (rect.top > vh * 0.55) {
               /* Target near bottom (e.g. bottom-nav): place card above */
-              cy = Math.max(12, Math.min(rect.top - cardH - 14, navTop - cardH - 12));
-            } else if (rect.bottom + cardH + 14 < navTop) {
+              cy = Math.max(12, Math.min(rect.top - cardH - 14, bottomSafe - cardH - 12));
+            } else if (spaceBelow >= cardH || spaceBelow >= spaceAbove) {
               /* Place card below target */
-              cy = rect.bottom + 14;
+              cy = Math.max(12, Math.min(bottomSafe - cardH - 8, rect.bottom + 14));
             } else {
-              cy = Math.max(12, Math.min(navTop - cardH - 12, (vh - cardH) / 2));
+              cy = Math.max(12, Math.min(rect.top - cardH - 14, bottomSafe - cardH - 12));
             }
             card.style.left = Math.round(cx) + 'px';
             card.style.top = Math.round(cy) + 'px';
@@ -23753,6 +23974,9 @@
             ov.classList.remove('open');
             return;
           }
+
+          clearTimeout(state.tutPosTimer1);
+          clearTimeout(state.tutPosTimer2);
 
           var idx = Math.max(0, Math.min(TUT_STEPS.length - 1, state.tutStep));
           state.tutStep = idx;
@@ -23786,27 +24010,48 @@
             extraHtml +
             '<div class="hj-tut-acts">' +
               '<button class="hj-tut-btn-prev" data-hj-tut="prev" type="button"' + (idx === 0 ? ' disabled' : '') + '>上一步</button>' +
-              '<button class="hj-tut-btn-next" data-hj-tut="' + (isLast ? 'finish' : 'next') + '" type="button">' + (isLast ? '✓ 完成導覽，開始訓練！' : '下一步 →') + '</button>' +
+              '<button class="hj-tut-btn-next" data-hj-tut="' + (isLast ? 'finish' : 'next') + '" type="button">' + (isLast ? '✓ 完成導覽，回到首頁！' : '下一步 →') + '</button>' +
             '</div>';
 
           ov.classList.add('open');
-          setTimeout(function () { positionTutorialElements(step); }, 70);
+          state.tutPosTimer1 = setTimeout(function () {
+            if (state.tutOpen && state.tutStep === idx) positionTutorialElements(step);
+          }, step.openSettings ? 110 : 70);
+          if (step.openSettings) {
+            state.tutPosTimer2 = setTimeout(function () {
+              if (state.tutOpen && state.tutStep === idx) {
+                if (HJ.SettingsSysDataLayout && typeof HJ.SettingsSysDataLayout.reorganize === 'function') {
+                  HJ.SettingsSysDataLayout.reorganize();
+                }
+                var advDet = document.getElementById('hjSdAdvDetails');
+                if (advDet) advDet.open = !!step.expandAdv;
+                highlightSettingsNavPill(step.openSettings);
+                positionTutorialElements(step);
+              }
+            }, 240);
+          }
         }
 
         function startTutorial(startIdx) {
           closeManual();
-          var setModal = document.getElementById('settingsModal');
-          if (setModal) setModal.classList.add('hidden');
+          closeSettingsForTour();
           state.tutOpen = true;
           state.tutStep = typeof startIdx === 'number' ? startIdx : 0;
           renderTutorialStep();
         }
 
-        function closeTutorial(status) {
+        function closeTutorial(status, skipReturnHome) {
+          clearTimeout(state.tutPosTimer1);
+          clearTimeout(state.tutPosTimer2);
           state.tutOpen = false;
           markCompleted(status || 'completed');
           var ov = document.getElementById('hjTutOverlay');
           if (ov) ov.classList.remove('open');
+          if (skipReturnHome) {
+            closeSettingsForTour();
+          } else {
+            returnToHomePage();
+          }
         }
 
         /* ---------- Searchable Detailed Manual Modal ---------- */
@@ -23889,7 +24134,7 @@
                   '<div class="hj-man-title">📖 台大人how健？詳細使用說明書</div>' +
                   '<button class="icon-btn" data-hj-man="close" type="button" aria-label="關閉">✕</button>' +
                 '</div>' +
-                '<input id="hjManSearchInput" class="hj-man-search" type="search" placeholder="搜尋功能關鍵字（如：換台練、W/D/F、人流、飲食、筆記、戰報）..." />' +
+                '<input id="hjManSearchInput" class="hj-man-search" type="search" placeholder="搜尋功能關鍵字（如：登入、AI、API Key、回報、換台練、W/D/F、人流）..." />' +
                 '<div id="hjManChips" class="hj-man-chips"></div>' +
               '</div>' +
               '<div id="hjManBody" class="hj-man-body"></div>' +
@@ -23946,9 +24191,8 @@
         }
 
         function openManual(sectionId) {
-          if (state.tutOpen) closeTutorial('opened_manual');
-          var setModal = document.getElementById('settingsModal');
-          if (setModal) setModal.classList.add('hidden');
+          if (state.tutOpen) closeTutorial('opened_manual', true);
+          returnToHomePage();
           var modal = ensureManualDom();
           state.manOpen = true;
           state.manSpyLocked = false;
@@ -23994,7 +24238,7 @@
             card.id = 'hjSetGuideCard';
             card.innerHTML =
               '<div class="hj-man-set-title">📖 新手導覽與使用說明書</div>' +
-              '<div class="hj-man-set-sub">忘記按鈕在哪裡或想查詢 W/D/F 倍率、換台練、台大預估人流用法？隨時可在此重看。</div>' +
+              '<div class="hj-man-set-sub">想查詢雲端登入、免費 AI 金鑰安裝教學、回報系統、W/D/F 倍率或換台練用法？隨時可在此重看。</div>' +
               '<div class="hj-man-set-btns">' +
                 '<button class="hj-man-set-btn is-pri" data-hj-man="open" type="button">📖 詳細使用說明書</button>' +
                 '<button class="hj-man-set-btn is-sec" data-hj-man="restartTut" type="button">🎓 重播新手導覽</button>' +
@@ -24088,6 +24332,43 @@
             return;
           }
 
+          /* Manual Chapter Quick-Jump Actions (Cloud Sync / AI API Key / Bug Report) */
+          var quickAct = btn.getAttribute('data-hj-man-act');
+          if (quickAct) {
+            e.preventDefault();
+            closeManual();
+            if (quickAct === 'goBugReport') {
+              if (HJ.ReportSystem && typeof HJ.ReportSystem.open === 'function') {
+                HJ.ReportSystem.open({ tab: 'new', resetForm: true });
+              } else {
+                var rptBtn = document.getElementById('openReportSysBtn');
+                if (rptBtn) rptBtn.click();
+              }
+              return;
+            }
+            var openSetBtn = document.getElementById('openSettingsBtn');
+            if (openSetBtn) openSetBtn.click();
+            setTimeout(function () {
+              var sysJump = document.querySelector('#setQuickNav [data-set-jump="setSecSystem"]');
+              if (sysJump) sysJump.click();
+              setTimeout(function () {
+                if (quickAct === 'goAiSetup') {
+                  var advDet = document.getElementById('hjSdAdvDetails');
+                  if (advDet) advDet.open = true;
+                  var apiInp = document.getElementById('cfgApiKey');
+                  if (apiInp) {
+                    if (apiInp.scrollIntoView) apiInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    try { apiInp.focus(); } catch (err) {}
+                  }
+                } else if (quickAct === 'goCloudSync') {
+                  var csCard = document.getElementById('hjSdCard1Cloud') || document.getElementById('hjCloudSyncCard');
+                  if (csCard && csCard.scrollIntoView) csCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+              }, 140);
+            }, 90);
+            return;
+          }
+
           if (btn.hasAttribute('data-hj-man-jump')) {
             e.preventDefault();
             var secId = btn.getAttribute('data-hj-man-jump');
@@ -24168,11 +24449,11 @@
           HJ.runHealthCheck = function () {
             var rows = origHealth24();
             var btnOk = !!document.getElementById('hjHeaderManualBtn');
-            var ok = !!(HJ.TutorialManual && btnOk && TUT_STEPS.length === 7 && MANUAL_SECTIONS.length === 7);
+            var ok = !!(HJ.TutorialManual && btnOk && TUT_STEPS.length === 9 && MANUAL_SECTIONS.length === 10);
             rows.push({
               name: '新手互動導覽與詳細說明書 (初次自動導覽＋說明書已就緒)',
               ok: ok,
-              detail: ok ? ('7 步 Spotlight 導覽 · 7 大可搜尋章節 · 記憶鍵 ' + ONBOARD_KEY) : '導覽模組異常'
+              detail: ok ? ('9 步 Spotlight 導覽 · 10 大可搜尋章節（含登入／AI安裝／回報） · 記憶鍵 ' + ONBOARD_KEY) : '導覽模組異常'
             });
             return rows;
           };
@@ -26079,11 +26360,624 @@
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function () { setTimeout(initBugReportCloud, 220); });
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(initBugReportCloud, 240); });
     } else {
-      setTimeout(initBugReportCloud, 220);
+      setTimeout(initBugReportCloud, 240);
     }
   })();
   </script>
+
+  <!-- ================= MODULE 29A: SETTINGS SYSTEM & DATA 5-CARD LAYOUT CSS (ADDITIVE-ONLY) ================= -->
+  <style id="hj-settings-sysdata-layout-css">
+    /* Strictly scoped to #setSecSystem[data-hj-sysdata-organized="1"] and .hj-sd-* */
+    #setSecSystem[data-hj-sysdata-organized="1"] {
+      background: transparent !important;
+      border: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+    }
+
+    /* Unified 5-Card Base */
+    .hj-sd-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin: 0 !important;
+      box-sizing: border-box;
+    }
+    .hj-sd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 11px;
+    }
+    .hj-sd-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.3;
+    }
+    .hj-sd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hj-sd-pill strong,
+    .hj-sd-pill span {
+      display: inline !important;
+      font-weight: 800;
+    }
+
+    /* Card 1: Cloud Sync Host Normalization */
+    .hj-sd-cloud-host {
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .hj-sd-cloud-host > #hjCloudSyncCard {
+      margin: 0 !important;
+      border-radius: 14px !important;
+      border: 1px solid #CBD5E1 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    /* Card 2: Backup & Summary */
+    .hj-sd-primary-full {
+      width: 100% !important;
+      min-height: 42px;
+      margin: 0 0 9px 0 !important;
+      border-radius: 11px !important;
+      justify-content: center !important;
+    }
+    .hj-sd-grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 390px) {
+      .hj-sd-grid3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .hj-sd-grid3 > button,
+    .hj-sd-grid3 > label {
+      width: 100% !important;
+      min-height: 38px;
+      margin: 0 !important;
+      padding: 7px 8px !important;
+      border-radius: 10px !important;
+      background: #F8FAFC !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #334155 !important;
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+      text-align: center;
+      line-height: 1.3;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Card 3: Bug Report & History */
+    .hj-sd-card #hjBugCloudBar {
+      margin: 0 0 10px 0 !important;
+      border-radius: 11px !important;
+    }
+    .hj-sd-grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .hj-sd-grid2 > button {
+      width: 100% !important;
+      min-height: 40px;
+      margin: 0 !important;
+      border-radius: 11px !important;
+      justify-content: center !important;
+    }
+    .hj-sd-tools3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .hj-sd-tools3 > button {
+      width: 100% !important;
+      min-height: 33px;
+      margin: 0 !important;
+      padding: 5px 6px !important;
+      border-radius: 9px !important;
+      background: #F8FAFC !important;
+      border: 1px solid #E2E8F0 !important;
+      color: #64748B !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      justify-content: center !important;
+    }
+    .hj-sd-tools3 > button:active {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+
+    /* Card 4: Collapsible Advanced & Developer Settings */
+    .hj-sd-adv {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      margin: 0 !important;
+    }
+    .hj-sd-adv > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0F172A;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .hj-sd-adv > summary::-webkit-details-marker { display: none; }
+    .hj-sd-adv-arrow {
+      font-size: 13px;
+      font-weight: 900;
+      color: #64748B;
+      flex-shrink: 0;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+    .hj-sd-adv[open] > summary {
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .hj-sd-adv[open] > summary .hj-sd-adv-arrow {
+      transform: rotate(90deg);
+      color: #F97316;
+    }
+    .hj-sd-adv-body {
+      padding: 13px 14px 14px;
+    }
+    .hj-sd-subsec {
+      padding-bottom: 13px;
+      margin-bottom: 13px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .hj-sd-subsec:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+    .hj-sd-subsec-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    /* Ensure GitHub Repo & Reserved Backend block are cleanly visible inside Advanced Settings */
+    #hjSdAdvDetails #cfgGithubRepo {
+      display: block !important;
+      margin-bottom: 10px !important;
+    }
+    #hjSdAdvDetails #saveCfgBtn {
+      background: #0F172A !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Card 5: Danger Zone */
+    .hj-sd-danger {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 !important;
+    }
+    .hj-sd-danger-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .hj-sd-danger-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #DC2626;
+      line-height: 1.3;
+    }
+    .hj-sd-danger-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #991B1B;
+      opacity: 0.85;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+    .hj-sd-danger #openResetConfirmBtn {
+      flex-shrink: 0;
+      background: #FFFFFF !important;
+      border: 1px solid #FCA5A5 !important;
+      color: #DC2626 !important;
+      font-weight: 800 !important;
+      padding: 8px 13px !important;
+      border-radius: 10px !important;
+    }
+    .hj-sd-danger #openResetConfirmBtn:active {
+      background: #FEE2E2 !important;
+    }
+
+    /* Dark Mode Compatibility (if OS/App dark palette is applied) */
+    @media (prefers-color-scheme: dark) {
+      .hj-sd-card,
+      .hj-sd-adv {
+        background: #FFFFFF;
+        border-color: #E2E8F0;
+      }
+    }
+  </style>
+
+  <!-- ================= MODULE 29B: SETTINGS SYSTEM & DATA 5-CARD LAYOUT JS (ADDITIVE-ONLY) ================= -->
+  <script id="hj-settings-sysdata-layout">
+  (function () {
+    'use strict';
+    if (window.__HJ_SETTINGS_SYSDATA_LAYOUT_LOADED__) return;
+    window.__HJ_SETTINGS_SYSDATA_LAYOUT_LOADED__ = true;
+
+    function initSysDataLayout() {
+      try {
+        var HJ = window.HJ = window.HJ || {};
+        var isApplying = false;
+        var debounceTimer = null;
+        var observer = null;
+
+        function adoptIfNeeded(parent, node, beforeNode) {
+          if (!parent || !node) return;
+          if (node.parentNode !== parent) {
+            if (beforeNode && beforeNode.parentNode === parent) {
+              parent.insertBefore(node, beforeNode);
+            } else {
+              parent.appendChild(node);
+            }
+          }
+        }
+
+        function reorganizeSystemDataTab() {
+          var sec = document.getElementById('setSecSystem');
+          if (!sec || isApplying) return false;
+
+          isApplying = true;
+          try {
+            var already = sec.getAttribute('data-hj-sysdata-organized') === '1';
+
+            /* Locate all real live DOM nodes (works regardless of Module 28 state) */
+            var cloudCard = document.getElementById('hjCloudSyncCard');
+            var storageModeEl = document.getElementById('storageModeLabel');
+            var copyWkBtn = document.getElementById('copyWeeklySummaryBtn');
+            var expCsvBtn = document.getElementById('exportWorkoutsCsvBtn');
+            var expAllBtn = document.getElementById('exportAllDataBtn');
+            var impAllInp = document.getElementById('importAllDataInput');
+            var impAllLbl = impAllInp ? impAllInp.closest('label') : null;
+
+            var bugBar = document.getElementById('hjBugCloudBar');
+            var rptCountEl = document.getElementById('reportCount');
+            var openRptBtn = document.getElementById('openReportSysBtn');
+            var histRptBtn = document.getElementById('openReportHistBtn');
+            var expMdBtn = document.getElementById('exportMdBtn');
+            var expJsonBtn = document.getElementById('exportJsonBtn');
+            var clrRptBtn = document.getElementById('clearReportsBtn');
+
+            var apiInp = document.getElementById('cfgApiKey');
+            var apiRow = apiInp ? apiInp.parentNode : null;
+            var apiGuide = sec.querySelector('.hj-api-guide') || document.querySelector('#settingsModal .hj-api-guide');
+            var proxyInp = document.getElementById('cfgProxyUrl');
+            var ghRepoInp = document.getElementById('cfgGithubRepo');
+            var saveCfgBtn = document.getElementById('saveCfgBtn');
+            var resyncLibBtn = document.getElementById('resyncLibBtn');
+            var supaInp = document.getElementById('cfgSupaUrl');
+            var supaDetails = supaInp ? supaInp.closest('details') : null;
+            var healthPanel = document.getElementById('healthPanel');
+            var rerunHealthBtn = document.getElementById('rerunHealthBtn');
+
+            var openResetBtn = document.getElementById('openResetConfirmBtn');
+
+            /* If already organized, only re-adopt any late-injected dynamic cards (CloudSync / BugCloudBar) */
+            if (already) {
+              var cHost = document.getElementById('hjSdCard1Cloud');
+              if (cHost && cloudCard) adoptIfNeeded(cHost, cloudCard);
+              var bHost = document.getElementById('hjSdBugBarSlot');
+              if (bHost && bugBar) adoptIfNeeded(bHost, bugBar);
+              return true;
+            }
+
+            /* 1. Card 1: Cloud Account Sync */
+            var card1 = document.createElement('div');
+            card1.id = 'hjSdCard1Cloud';
+            card1.className = 'hj-sd-card hj-sd-cloud-host';
+            if (cloudCard) card1.appendChild(cloudCard);
+
+            /* 2. Card 2: Data Backup & Weekly Summary */
+            var card2 = document.createElement('div');
+            card2.id = 'hjSdCard2Backup';
+            card2.className = 'hj-sd-card';
+            var c2Head = document.createElement('div');
+            c2Head.className = 'hj-sd-head';
+            var c2Title = document.createElement('div');
+            c2Title.className = 'hj-sd-title';
+            c2Title.textContent = '📦 資料備份與摘要';
+            var c2Pill = document.createElement('span');
+            c2Pill.className = 'hj-sd-pill';
+            if (storageModeEl) {
+              storageModeEl.style.display = 'inline';
+              c2Pill.appendChild(storageModeEl);
+            } else {
+              c2Pill.textContent = '本機 localStorage';
+            }
+            c2Head.appendChild(c2Title);
+            c2Head.appendChild(c2Pill);
+            card2.appendChild(c2Head);
+
+            if (copyWkBtn) {
+              copyWkBtn.classList.add('hj-sd-primary-full');
+              card2.appendChild(copyWkBtn);
+            }
+            var c2Grid = document.createElement('div');
+            c2Grid.className = 'hj-sd-grid3';
+            [expCsvBtn, expAllBtn, impAllLbl].forEach(function (el) {
+              if (el) c2Grid.appendChild(el);
+            });
+            card2.appendChild(c2Grid);
+
+            /* 3. Card 3: Bug Report & History */
+            var card3 = document.createElement('div');
+            card3.id = 'hjSdCard3Report';
+            card3.className = 'hj-sd-card';
+            var c3Head = document.createElement('div');
+            c3Head.className = 'hj-sd-head';
+            var c3Title = document.createElement('div');
+            c3Title.className = 'hj-sd-title';
+            c3Title.textContent = '🐛 問題回報';
+            var c3Pill = document.createElement('span');
+            c3Pill.className = 'hj-sd-pill';
+            c3Pill.appendChild(document.createTextNode('本機紀錄 '));
+            if (rptCountEl) {
+              rptCountEl.style.display = 'inline';
+              c3Pill.appendChild(rptCountEl);
+            } else {
+              c3Pill.appendChild(document.createTextNode('0'));
+            }
+            c3Pill.appendChild(document.createTextNode(' 筆'));
+            c3Head.appendChild(c3Title);
+            c3Head.appendChild(c3Pill);
+            card3.appendChild(c3Head);
+
+            var bugSlot = document.createElement('div');
+            bugSlot.id = 'hjSdBugBarSlot';
+            if (bugBar) bugSlot.appendChild(bugBar);
+            card3.appendChild(bugSlot);
+
+            var c3Main = document.createElement('div');
+            c3Main.className = 'hj-sd-grid2';
+            if (openRptBtn) {
+              openRptBtn.style.marginBottom = '0';
+              c3Main.appendChild(openRptBtn);
+            }
+            if (histRptBtn) c3Main.appendChild(histRptBtn);
+            card3.appendChild(c3Main);
+
+            var c3Tools = document.createElement('div');
+            c3Tools.className = 'hj-sd-tools3';
+            [expMdBtn, expJsonBtn, clrRptBtn].forEach(function (el) {
+              if (el) c3Tools.appendChild(el);
+            });
+            card3.appendChild(c3Tools);
+
+            /* 4. Card 4: Collapsible Advanced & Developer Settings (Collapsed by Default) */
+            var card4 = document.createElement('details');
+            card4.id = 'hjSdAdvDetails';
+            card4.className = 'hj-sd-adv';
+            var c4Sum = document.createElement('summary');
+            c4Sum.innerHTML = '<span>🛠️ 進階設定（API 金鑰・快取・後端預留・健康檢測）</span><span class="hj-sd-adv-arrow" aria-hidden="true">▸</span>';
+            card4.appendChild(c4Sum);
+
+            var c4Body = document.createElement('div');
+            c4Body.className = 'hj-sd-adv-body';
+
+            /* Sub-section 4A: API & Library Cache */
+            var subApi = document.createElement('div');
+            subApi.className = 'hj-sd-subsec';
+            var subApiHead = document.createElement('div');
+            subApiHead.className = 'hj-sd-subsec-title';
+            subApiHead.textContent = '🔑 API 與動作庫設定';
+            subApi.appendChild(subApiHead);
+            if (apiRow) subApi.appendChild(apiRow);
+            if (apiGuide) subApi.appendChild(apiGuide);
+            if (proxyInp) subApi.appendChild(proxyInp);
+            if (ghRepoInp) subApi.appendChild(ghRepoInp);
+            var apiBtns = document.createElement('div');
+            apiBtns.className = 'hj-sd-grid2';
+            apiBtns.style.marginBottom = '0';
+            if (saveCfgBtn) apiBtns.appendChild(saveCfgBtn);
+            if (resyncLibBtn) apiBtns.appendChild(resyncLibBtn);
+            subApi.appendChild(apiBtns);
+            c4Body.appendChild(subApi);
+
+            /* Sub-section 4B: Reserved Backend Sync Details */
+            if (supaDetails) {
+              var subSupa = document.createElement('div');
+              subSupa.className = 'hj-sd-subsec';
+              supaDetails.style.marginBottom = '0';
+              subSupa.appendChild(supaDetails);
+              c4Body.appendChild(subSupa);
+            }
+
+            /* Sub-section 4C: System Health Self-Test */
+            var subHealth = document.createElement('div');
+            subHealth.className = 'hj-sd-subsec';
+            var subHealthHead = document.createElement('div');
+            subHealthHead.className = 'hj-sd-subsec-title';
+            var shLbl = document.createElement('span');
+            shLbl.textContent = '🩺 系統健康自我檢測';
+            subHealthHead.appendChild(shLbl);
+            if (rerunHealthBtn) {
+              rerunHealthBtn.style.width = 'auto';
+              rerunHealthBtn.style.marginBottom = '0';
+              subHealthHead.appendChild(rerunHealthBtn);
+            }
+            subHealth.appendChild(subHealthHead);
+            if (healthPanel) subHealth.appendChild(healthPanel);
+            c4Body.appendChild(subHealth);
+
+            card4.appendChild(c4Body);
+
+            /* 5. Card 5: Danger Zone */
+            var card5 = document.createElement('div');
+            card5.id = 'hjSdCard5Danger';
+            card5.className = 'hj-sd-danger';
+            card5.innerHTML =
+              '<div class="hj-sd-danger-info">' +
+                '<div class="hj-sd-danger-title">⚠️ 重置本機資料</div>' +
+                '<div class="hj-sd-danger-sub">清除課表、訓練紀錄、飲食與偏好設定（無法復原）</div>' +
+              '</div>';
+            if (openResetBtn) card5.appendChild(openResetBtn);
+
+            /* Clear leftover old wrappers and mount the 5 cards cleanly */
+            while (sec.firstChild) sec.removeChild(sec.firstChild);
+            sec.appendChild(card1);
+            sec.appendChild(card2);
+            sec.appendChild(card3);
+            sec.appendChild(card4);
+            sec.appendChild(card5);
+
+            sec.setAttribute('data-hj-sysdata-organized', '1');
+            return true;
+          } finally {
+            isApplying = false;
+          }
+        }
+
+        function scheduleReorganize() {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(function () {
+            reorganizeSystemDataTab();
+          }, 90);
+        }
+
+        /* Debounced MutationObserver to catch late-injected #hjCloudSyncCard / #hjBugCloudBar without loops */
+        function bindObserver() {
+          var sec = document.getElementById('setSecSystem');
+          if (!sec || typeof MutationObserver !== 'function') return;
+          if (observer) observer.disconnect();
+          observer = new MutationObserver(function () {
+            if (isApplying) return;
+            var cloudCard = document.getElementById('hjCloudSyncCard');
+            var bugBar = document.getElementById('hjBugCloudBar');
+            var needCloud = cloudCard && cloudCard.parentNode && cloudCard.parentNode.id !== 'hjSdCard1Cloud';
+            var needBug = bugBar && bugBar.parentNode && bugBar.parentNode.id !== 'hjSdBugBarSlot';
+            if (sec.getAttribute('data-hj-sysdata-organized') !== '1' || needCloud || needBug) {
+              scheduleReorganize();
+            }
+          });
+          observer.observe(sec, { childList: true, subtree: false });
+        }
+
+        /* Re-verify when opening Settings Modal */
+        document.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('#openSettingsBtn') : null;
+          if (btn) setTimeout(reorganizeSystemDataTab, 80);
+        });
+
+        /* Public Debug API */
+        HJ.SettingsSysDataLayout = {
+          reorganize: reorganizeSystemDataTab,
+          isOrganized: function () {
+            var sec = document.getElementById('setSecSystem');
+            return !!(sec && sec.getAttribute('data-hj-sysdata-organized') === '1');
+          },
+          getCardCount: function () {
+            var sec = document.getElementById('setSecSystem');
+            return sec ? sec.children.length : 0;
+          }
+        };
+
+        /* Health Check Integration */
+        if (typeof HJ.runHealthCheck === 'function') {
+          var origHealth29 = HJ.runHealthCheck;
+          HJ.runHealthCheck = function () {
+            var rows = origHealth29();
+            var ok = !!(HJ.SettingsSysDataLayout && HJ.SettingsSysDataLayout.isOrganized() && HJ.SettingsSysDataLayout.getCardCount() === 5);
+            rows.push({
+              name: '設定頁系統與資料 5 卡排版 (進階設定預設收合)',
+              ok: ok,
+              detail: ok ? '5 張結構化卡片已就緒・真實 DOM 搬移零事件遺失' : '尚未完成 5 卡整理'
+            });
+            return rows;
+          };
+          HJ.runSelfTest = HJ.runHealthCheck;
+        }
+
+        /* Run after Module 26/27/28 initial mounts */
+        bindObserver();
+        setTimeout(reorganizeSystemDataTab, 450);
+      } catch (err) {
+        if (window.console && console.error) console.error('[HJ-SettingsSysDataLayout]', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(initSysDataLayout, 320); });
+    } else {
+      setTimeout(initSysDataLayout, 320);
+    }
+  })();
+  </script>
+
+  <!-- ================= MODULE 30: GLOBAL TOAST DYNAMIC ISLAND TOPMOST LAYER FIX (ADDITIVE-ONLY) ================= -->
+  <style id="hj-toast-topmost-css">
+    /* 確保全域浮空島提示（含測試連線、補傳、雲端同步與設定通知）永遠置頂於所有彈窗與導覽遮罩之上 */
+    #hjToastIsland {
+      z-index: 200000 !important;
+      top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+      max-width: min(92vw, 440px) !important;
+      border-radius: 20px !important;
+      white-space: normal !important;
+      text-align: left;
+      line-height: 1.38;
+    }
+    #hjToastIsland #hjToastText {
+      white-space: normal;
+      word-break: break-word;
+    }
+  </style>
 </body>
 </html>
