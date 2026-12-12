@@ -24193,5 +24193,261 @@
     }
   })();
   </script>
+
+  <!-- ================= MODULE 25: FOUR-TAB INDEPENDENT SCROLL MEMORY (ADDITIVE-ONLY, PURE ES5) ================= -->
+  <script id="hj-tab-scroll-memory">
+  (function () {
+    'use strict';
+    if (window.__HJ_TAB_SCROLL_MEMORY_LOADED__) return;
+    window.__HJ_TAB_SCROLL_MEMORY_LOADED__ = true;
+
+    try {
+      var HJ = window.HJ = window.HJ || {};
+      var VALID_TABS = { saved: true, venue: true, overview: true, library: true };
+      var scrollMap = {
+        saved: 0,
+        venue: 0,
+        overview: 0,
+        library: 0
+      };
+
+      var currentTab = 'saved';
+      var isRestoring = false;
+      var restoreRaf1 = 0;
+      var restoreRaf2 = 0;
+      var restoreUnlockTimer = 0;
+
+      function getScrollY() {
+        var y = window.pageYOffset;
+        if (typeof y === 'number' && isFinite(y)) return Math.max(0, y);
+        var se = document.scrollingElement || document.documentElement || document.body;
+        return se ? Math.max(0, Number(se.scrollTop) || 0) : 0;
+      }
+
+      function detectActiveTab() {
+        var activeNav = document.querySelector('.bottom-nav .nav-item.active[data-tab]');
+        if (activeNav) {
+          var t = activeNav.getAttribute('data-tab');
+          if (t && VALID_TABS[t]) return t;
+        }
+        var keys = ['saved', 'venue', 'overview', 'library'];
+        for (var i = 0; i < keys.length; i++) {
+          var panel = document.getElementById('tab-' + keys[i]);
+          if (panel && !panel.classList.contains('hidden')) return keys[i];
+        }
+        return 'saved';
+      }
+
+      function isElVisible(id, mode) {
+        var el = document.getElementById(id);
+        if (!el) return false;
+        if (mode === 'open') return el.classList.contains('open');
+        return !el.classList.contains('hidden');
+      }
+
+      /* Guard: skip recording or interfering when tutorial or fullscreen modals are open */
+      function isOverlayOrTutorialActive() {
+        return (
+          isElVisible('hjTutOverlay', 'open') ||
+          isElVisible('hjTutorialOverlay', 'open') ||
+          isElVisible('hjManualModal', 'open') ||
+          isElVisible('hjBattleCardModal13', 'open') ||
+          isElVisible('hjReportModal', 'open') ||
+          isElVisible('hjSwapModal8', 'open') ||
+          isElVisible('hjEquipNoteModal9', 'open') ||
+          isElVisible('hjTplModal11', 'open') ||
+          isElVisible('hjCopyWeekModal11', 'open') ||
+          isElVisible('hjSaveTplModal11', 'open') ||
+          isElVisible('hjDelExConfirmModal', 'open') ||
+          isElVisible('exerciseView', 'hidden') ||
+          isElVisible('settingsModal', 'hidden')
+        );
+      }
+
+      function cancelPendingRestore() {
+        if (restoreRaf1) {
+          cancelAnimationFrame(restoreRaf1);
+          restoreRaf1 = 0;
+        }
+        if (restoreRaf2) {
+          cancelAnimationFrame(restoreRaf2);
+          restoreRaf2 = 0;
+        }
+        if (restoreUnlockTimer) {
+          clearTimeout(restoreUnlockTimer);
+          restoreUnlockTimer = 0;
+        }
+        isRestoring = false;
+      }
+
+      function applyInstantScroll(targetY) {
+        var y = Math.max(0, Math.round(Number(targetY) || 0));
+        var docEl = document.documentElement;
+        var bodyEl = document.body;
+        var prevDocBeh = docEl ? docEl.style.scrollBehavior : '';
+        var prevBodyBeh = bodyEl ? bodyEl.style.scrollBehavior : '';
+
+        if (docEl) docEl.style.scrollBehavior = 'auto';
+        if (bodyEl) bodyEl.style.scrollBehavior = 'auto';
+
+        try {
+          window.scrollTo(0, y);
+        } catch (e) {}
+        var se = document.scrollingElement || docEl || bodyEl;
+        if (se && Math.abs((se.scrollTop || 0) - y) > 1) {
+          se.scrollTop = y;
+        }
+
+        requestAnimationFrame(function () {
+          if (docEl) docEl.style.scrollBehavior = prevDocBeh;
+          if (bodyEl) bodyEl.style.scrollBehavior = prevBodyBeh;
+        });
+      }
+
+      function restoreTabScroll(tabId) {
+        if (!tabId || !VALID_TABS[tabId]) return;
+        cancelPendingRestore();
+        isRestoring = true;
+        var targetY = scrollMap[tabId] || 0;
+
+        /* First apply after tab switch DOM update, plus 1 rAF follow-up for late height settle */
+        restoreRaf1 = requestAnimationFrame(function () {
+          restoreRaf1 = 0;
+          if (!isRestoring || isOverlayOrTutorialActive()) {
+            cancelPendingRestore();
+            return;
+          }
+          applyInstantScroll(targetY);
+
+          restoreRaf2 = requestAnimationFrame(function () {
+            restoreRaf2 = 0;
+            if (!isRestoring || isOverlayOrTutorialActive()) {
+              cancelPendingRestore();
+              return;
+            }
+            if (Math.abs(getScrollY() - targetY) > 2) {
+              applyInstantScroll(targetY);
+            }
+            restoreUnlockTimer = setTimeout(function () {
+              restoreUnlockTimer = 0;
+              isRestoring = false;
+            }, 60);
+          });
+        });
+      }
+
+      function saveCurrentTabScroll() {
+        if (isRestoring || isOverlayOrTutorialActive()) return;
+        if (currentTab && VALID_TABS[currentTab]) {
+          scrollMap[currentTab] = getScrollY();
+        }
+      }
+
+      /* Abort any pending follow-up restore immediately when user interacts */
+      function onUserScrollGesture() {
+        if (isRestoring) cancelPendingRestore();
+      }
+      window.addEventListener('touchstart', onUserScrollGesture, { passive: true });
+      window.addEventListener('wheel', onUserScrollGesture, { passive: true });
+      window.addEventListener('pointerdown', function (e) {
+        var navBtn = e.target && e.target.closest ? e.target.closest('.bottom-nav .nav-item[data-tab]') : null;
+        if (!navBtn && isRestoring) cancelPendingRestore();
+      }, { passive: true });
+
+      /* Continuously record active tab scroll position */
+      window.addEventListener('scroll', function () {
+        saveCurrentTabScroll();
+      }, { passive: true });
+
+      /* Capture-phase pointerdown: lock old tab scrollY before any click/DOM height mutation */
+      document.addEventListener('pointerdown', function (e) {
+        var navBtn = e.target && e.target.closest ? e.target.closest('.bottom-nav .nav-item[data-tab]') : null;
+        if (!navBtn) return;
+        saveCurrentTabScroll();
+      }, true);
+
+      /* Capture-phase click: save old tab & schedule instant restore for newly selected tab */
+      document.addEventListener('click', function (e) {
+        var navBtn = e.target && e.target.closest ? e.target.closest('.bottom-nav .nav-item[data-tab]') : null;
+        if (!navBtn) return;
+
+        var nextTab = navBtn.getAttribute('data-tab');
+        if (!nextTab || !VALID_TABS[nextTab]) return;
+
+        var prevTab = currentTab || detectActiveTab();
+        if (nextTab === prevTab) return;
+
+        /* Save old tab position before switchTab() hides it and changes page height */
+        if (!isOverlayOrTutorialActive()) {
+          scrollMap[prevTab] = getScrollY();
+        }
+        currentTab = nextTab;
+
+        /* Only auto-restore on real user bottom-nav taps, never hijack programmatic jumps or tutorial */
+        if (e.isTrusted !== false && !isOverlayOrTutorialActive()) {
+          restoreTabScroll(nextTab);
+        }
+      }, true);
+
+      /* Initialize active tab state on boot (all tabs default to 0) */
+      currentTab = detectActiveTab();
+
+      /* Public API */
+      HJ.TabScrollMemory = {
+        getMap: function () {
+          return {
+            saved: scrollMap.saved,
+            venue: scrollMap.venue,
+            overview: scrollMap.overview,
+            library: scrollMap.library
+          };
+        },
+        getCurrentTab: function () {
+          return currentTab;
+        },
+        resetAll: function () {
+          scrollMap.saved = 0;
+          scrollMap.venue = 0;
+          scrollMap.overview = 0;
+          scrollMap.library = 0;
+          applyInstantScroll(0);
+        },
+        restore: function (tabId) {
+          var t = tabId || currentTab;
+          if (t && VALID_TABS[t]) {
+            currentTab = t;
+            restoreTabScroll(t);
+          }
+        }
+      };
+
+      /* Health Check Integration */
+      if (typeof HJ.runHealthCheck === 'function') {
+        var origHealth25 = HJ.runHealthCheck;
+        HJ.runHealthCheck = function () {
+          var rows = origHealth25();
+          var m = HJ.TabScrollMemory ? HJ.TabScrollMemory.getMap() : null;
+          var ok = !!(
+            HJ.TabScrollMemory &&
+            m &&
+            typeof m.saved === 'number' &&
+            typeof m.venue === 'number' &&
+            typeof m.overview === 'number' &&
+            typeof m.library === 'number'
+          );
+          rows.push({
+            name: '四大分頁獨立捲動記憶 (預設皆置頂・切換自動還原)',
+            ok: ok,
+            detail: ok ? ('目前分頁 ' + currentTab + '・4 分頁獨立座標就緒') : '捲動記憶模組異常'
+          });
+          return rows;
+        };
+        HJ.runSelfTest = HJ.runHealthCheck;
+      }
+    } catch (err) {
+      if (window.console && console.error) console.error('[HJ-TabScrollMemory]', err);
+    }
+  })();
+  </script>
 </body>
 </html>
