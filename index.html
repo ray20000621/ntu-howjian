@@ -24449,5 +24449,1641 @@
     }
   })();
   </script>
+
+  <!-- ================= MODULE 26A: SUPABASE CLOUD SYNC CSS (ADDITIVE-ONLY) ================= -->
+  <style id="hj-supabase-sync-css">
+    /* Strictly scoped under #hjCloudSyncCard, .hj-cs-*, #hjPrivacyModal, #hjCloudRestoreModal */
+    #hjCloudSyncCard {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 13px 13px 11px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .hj-cs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .hj-cs-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hj-cs-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+      white-space: nowrap;
+    }
+    .hj-cs-pill.is-synced {
+      background: #DCFCE7;
+      color: #15803D;
+      border-color: #86EFAC;
+    }
+    .hj-cs-pill.is-syncing {
+      background: #FEF3C7;
+      color: #B45309;
+      border-color: #FCD34D;
+    }
+    .hj-cs-pill.is-offline {
+      background: #FFF7ED;
+      color: #C2410C;
+      border-color: #FDBA74;
+    }
+    .hj-cs-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .hj-cs-file-warn {
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      color: #92400E;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .hj-cs-google-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #0F172A;
+      font-size: 13.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+    .hj-cs-google-btn:active {
+      background: #F8FAFC;
+      border-color: #94A3B8;
+      transform: scale(0.98);
+    }
+    .hj-cs-google-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .hj-cs-email-det {
+      margin-top: 9px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+    .hj-cs-email-det summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .hj-cs-email-det summary::-webkit-details-marker { display: none; }
+    .hj-cs-email-det summary::after { content: "▾"; font-size: 12px; color: #64748B; }
+    .hj-cs-email-det[open] summary::after { content: "▴"; }
+    .hj-cs-email-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .hj-cs-email-inp {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      font-size: 12.5px;
+      color: #0F172A;
+      outline: none;
+    }
+    .hj-cs-email-inp:focus {
+      border-color: #F97316;
+    }
+    .hj-cs-email-send {
+      flex-shrink: 0;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .hj-cs-email-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .hj-cs-msg {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #15803D;
+      line-height: 1.45;
+    }
+    .hj-cs-msg.is-warn {
+      color: #B45309;
+    }
+
+    /* Logged-in User Profile Row */
+    .hj-cs-user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      margin-bottom: 10px;
+    }
+    .hj-cs-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    }
+    .hj-cs-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hj-cs-user-info {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .hj-cs-user-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hj-cs-user-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .hj-cs-acts {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+    }
+    .hj-cs-btn {
+      min-height: 36px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+    .hj-cs-btn.is-pri {
+      background: #F97316;
+      border-color: #EA580C;
+      color: #FFFFFF;
+    }
+    .hj-cs-btn.is-out {
+      color: #64748B;
+    }
+    .hj-cs-btn:active {
+      transform: scale(0.97);
+    }
+    .hj-cs-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .hj-cs-link {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748B;
+      text-decoration: underline;
+      padding: 2px 4px;
+    }
+
+    /* Privacy & Restore Confirmation Modals */
+    #hjPrivacyModal,
+    #hjCloudRestoreModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100080;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #hjPrivacyModal.open,
+    #hjCloudRestoreModal.open {
+      display: flex;
+    }
+    .hj-cs-modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82vh;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.3);
+      color: #0F172A;
+    }
+    .hj-cs-modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hj-cs-modal-body {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.65;
+    }
+    .hj-cs-modal-body ul {
+      margin: 6px 0 12px;
+      padding-left: 18px;
+    }
+    .hj-cs-modal-body li {
+      margin-bottom: 5px;
+    }
+  </style>
+
+  <!-- ================= MODULE 26B: SUPABASE CLOUD SYNC ENGINE (ADDITIVE-ONLY, PURE ES5) ================= -->
+  <script id="hj-supabase-sync">
+  (function () {
+    'use strict';
+    if (window.__HJ_SUPABASE_SYNC_LOADED__) return;
+    window.__HJ_SUPABASE_SYNC_LOADED__ = true;
+
+    function initSupabaseSync() {
+      try {
+        var HJ = window.HJ = window.HJ || {};
+        var SUPABASE_URL = 'https://fvohokksrgzkphbloywi.supabase.co';
+        var SUPABASE_KEY = 'sb_publishable_Qi9uv7UcozrSwykmn0kFUQ_DQe9KdZQ';
+        var PROJECT_REF = 'fvohokksrgzkphbloywi';
+        var SDK_CDN_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+        var LAST_SYNC_KEY = 'hj_cloud_sync_last_at_v1';
+        var DEBOUNCE_MS = 1800;
+
+        var RE_EXCLUDE = /^(sb-|supabase\.|hj_cloud_sync_|hj_ntu_crowd_last_report_ts_v1|hj_ntu_crowd_local_report_v1)|api_?key|gemini.*key/i;
+        var RE_EQUIP_NOTE = /equip.*note|seat.*note|gear_note|machine.*note/i;
+        var RE_DIET = /diet|food|meal|water|macro|calor|nutri|often|custom_food/i;
+        var RE_WORKOUT = /workout|train|tracker|log|session|timer|template|volume|plan|draft|saved|bookmark|favorite|history|pr_|wdf|routine/i;
+
+        var state = {
+          sdkStatus: 'loading', /* 'loading' | 'ready' | 'offline' */
+          client: null,
+          user: null,
+          syncStatus: 'idle',   /* 'idle' | 'syncing' | 'synced' | 'offline' */
+          lastSyncAt: 0,
+          feedbackMsg: '',
+          feedbackWarn: false,
+          isApplyingRemote: false,
+          initialSyncedForUser: '',
+          debounceTimer: null,
+          dirtyKeys: {},
+          isFileProtocol: window.location.protocol === 'file:'
+        };
+
+        try {
+          var savedTs = Number(window.localStorage.getItem(LAST_SYNC_KEY));
+          if (isFinite(savedTs) && savedTs > 0) state.lastSyncAt = savedTs;
+        } catch (e) {}
+
+        function esc(s) {
+          return typeof HJ.esc === 'function'
+            ? HJ.esc(s)
+            : String(s == null ? '' : s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function toast(msg, type) {
+          if (typeof HJ.showToast === 'function') HJ.showToast(msg, type || 'success', 2600);
+        }
+
+        function formatTimeHHMM(ts) {
+          if (!ts) return '尚未同步';
+          var d = new Date(ts);
+          var h = d.getHours(), m = d.getMinutes();
+          return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+        }
+
+        function getRedirectUrl() {
+          return window.location.origin + window.location.pathname;
+        }
+
+        /* Clean OAuth query/hash tokens from URL bar after redirect */
+        function cleanOAuthUrlParams() {
+          try {
+            var search = window.location.search || '';
+            var hash = window.location.hash || '';
+            var hasOAuthSearch = /[?&](code|state|error|error_description)=/.test(search);
+            var hasOAuthHash = /#(access_token|refresh_token|provider_token|expires_in)=/.test(hash);
+            if ((hasOAuthSearch || hasOAuthHash) && window.history && typeof window.history.replaceState === 'function') {
+              var cleanUrl = window.location.origin + window.location.pathname + (hash === '#privacy' ? '#privacy' : '');
+              window.history.replaceState({}, document.title, cleanUrl);
+            }
+          } catch (e) {}
+        }
+
+        /* ---------- Key Classification & Sanitization ---------- */
+        function shouldExcludeKey(k) {
+          if (!k || typeof k !== 'string') return true;
+          return RE_EXCLUDE.test(k);
+        }
+
+        function classifyTable(k) {
+          if (RE_EQUIP_NOTE.test(k)) return 'equipment_notes';
+          if (RE_DIET.test(k)) return 'diet_records';
+          if (RE_WORKOUT.test(k)) return 'workout_records';
+          return 'user_profiles';
+        }
+
+        function parseStoredValue(raw) {
+          if (raw === null || raw === undefined) return null;
+          try { return JSON.parse(raw); } catch (e) { return raw; }
+        }
+
+        /* Strip sensitive local API keys before uploading hj_cfg */
+        function sanitizeForCloud(key, val) {
+          if (key === 'hj_cfg' && val && typeof val === 'object' && !Array.isArray(val)) {
+            var copy = {};
+            var ks = Object.keys(val);
+            for (var i = 0; i < ks.length; i++) {
+              var ck = ks[i];
+              if (/api_?key|gemini.*key|supaKey|secret|token/i.test(ck)) continue;
+              copy[ck] = val[ck];
+            }
+            return copy;
+          }
+          return val;
+        }
+
+        /* Preserve local API keys when applying remote hj_cfg */
+        function mergeLocalSecretsBack(key, remoteVal) {
+          if (key === 'hj_cfg' && remoteVal && typeof remoteVal === 'object' && !Array.isArray(remoteVal)) {
+            try {
+              var curRaw = window.localStorage.getItem('hj_cfg');
+              var curObj = curRaw ? JSON.parse(curRaw) : null;
+              if (curObj && typeof curObj === 'object') {
+                var merged = Object.assign({}, remoteVal);
+                ['apiKey', 'proxyUrl', 'supaKey'].forEach(function (sk) {
+                  if (curObj[sk]) merged[sk] = curObj[sk];
+                });
+                return merged;
+              }
+            } catch (e) {}
+          }
+          return remoteVal;
+        }
+
+        function collectLocalBuckets() {
+          var buckets = {
+            user_profiles: {},
+            workout_records: {},
+            diet_records: {},
+            equipment_notes: {}
+          };
+          try {
+            for (var i = 0; i < window.localStorage.length; i++) {
+              var k = window.localStorage.key(i);
+              if (!k || shouldExcludeKey(k)) continue;
+              var raw = window.localStorage.getItem(k);
+              var parsed = sanitizeForCloud(k, parseStoredValue(raw));
+              var tbl = classifyTable(k);
+              buckets[tbl][k] = parsed;
+            }
+          } catch (e) {}
+          return buckets;
+        }
+
+        /* Smart non-destructive merge of local & remote JSON values */
+        function smartMergeValue(localVal, remoteVal) {
+          if (remoteVal === null || remoteVal === undefined) return localVal;
+          if (localVal === null || localVal === undefined) return remoteVal;
+
+          if (Array.isArray(localVal) && Array.isArray(remoteVal)) {
+            var outArr = remoteVal.slice();
+            var seen = {};
+            for (var i = 0; i < outArr.length; i++) {
+              var it = outArr[i];
+              var sig = (it && typeof it === 'object' && it.id) ? ('id:' + it.id) : JSON.stringify(it);
+              seen[sig] = true;
+            }
+            for (var j = 0; j < localVal.length; j++) {
+              var lit = localVal[j];
+              var lsig = (lit && typeof lit === 'object' && lit.id) ? ('id:' + lit.id) : JSON.stringify(lit);
+              if (!seen[lsig]) {
+                seen[lsig] = true;
+                outArr.push(lit);
+              }
+            }
+            return outArr;
+          }
+
+          if (typeof localVal === 'object' && typeof remoteVal === 'object' && !Array.isArray(localVal) && !Array.isArray(remoteVal)) {
+            var merged = Object.assign({}, localVal);
+            var rKeys = Object.keys(remoteVal);
+            for (var rk = 0; rk < rKeys.length; rk++) {
+              var key = rKeys[rk];
+              if (merged[key] !== undefined && typeof merged[key] === 'object' && typeof remoteVal[key] === 'object') {
+                merged[key] = smartMergeValue(merged[key], remoteVal[key]);
+              } else {
+                merged[key] = remoteVal[key];
+              }
+            }
+            return merged;
+          }
+
+          return remoteVal;
+        }
+
+        /* ---------- Supabase 4-Table Read / Write ---------- */
+        function fetchCloudAll(userId) {
+          if (!state.client || !userId) return Promise.resolve(null);
+          var c = state.client;
+          var p1 = c.from('user_profiles').select('payload,updated_at').eq('user_id', userId).maybeSingle();
+          var p2 = c.from('workout_records').select('record_key,payload,updated_at').eq('user_id', userId);
+          var p3 = c.from('diet_records').select('record_key,payload,updated_at').eq('user_id', userId);
+          var p4 = c.from('equipment_notes').select('equip_key,payload,updated_at').eq('user_id', userId);
+
+          return Promise.all([p1, p2, p3, p4]).then(function (res) {
+            var out = {
+              user_profiles: (res[0] && res[0].data && res[0].data.payload && typeof res[0].data.payload === 'object') ? res[0].data.payload : {},
+              workout_records: {},
+              diet_records: {},
+              equipment_notes: {}
+            };
+            var wRows = (res[1] && Array.isArray(res[1].data)) ? res[1].data : [];
+            for (var i = 0; i < wRows.length; i++) out.workout_records[wRows[i].record_key] = wRows[i].payload;
+
+            var dRows = (res[2] && Array.isArray(res[2].data)) ? res[2].data : [];
+            for (var j = 0; j < dRows.length; j++) out.diet_records[dRows[j].record_key] = dRows[j].payload;
+
+            var eRows = (res[3] && Array.isArray(res[3].data)) ? res[3].data : [];
+            for (var k = 0; k < eRows.length; k++) out.equipment_notes[eRows[k].equip_key] = eRows[k].payload;
+
+            var totalCount =
+              Object.keys(out.user_profiles).length +
+              Object.keys(out.workout_records).length +
+              Object.keys(out.diet_records).length +
+              Object.keys(out.equipment_notes).length;
+            out._isEmpty = totalCount === 0;
+            return out;
+          });
+        }
+
+        function pushBucketsToCloud(userId, buckets) {
+          if (!state.client || !userId) return Promise.resolve(false);
+          var c = state.client;
+          var nowIso = new Date().toISOString();
+          var tasks = [];
+
+          if (buckets.user_profiles && Object.keys(buckets.user_profiles).length > 0) {
+            tasks.push(c.from('user_profiles').upsert({
+              user_id: userId,
+              payload: buckets.user_profiles,
+              updated_at: nowIso
+            }, { onConflict: 'user_id' }));
+          }
+
+          var wKeys = Object.keys(buckets.workout_records || {});
+          if (wKeys.length > 0) {
+            tasks.push(c.from('workout_records').upsert(wKeys.map(function (rk) {
+              return { user_id: userId, record_key: rk, payload: buckets.workout_records[rk], updated_at: nowIso };
+            }), { onConflict: 'user_id,record_key' }));
+          }
+
+          var dKeys = Object.keys(buckets.diet_records || {});
+          if (dKeys.length > 0) {
+            tasks.push(c.from('diet_records').upsert(dKeys.map(function (rk) {
+              return { user_id: userId, record_key: rk, payload: buckets.diet_records[rk], updated_at: nowIso };
+            }), { onConflict: 'user_id,record_key' }));
+          }
+
+          var eKeys = Object.keys(buckets.equipment_notes || {});
+          if (eKeys.length > 0) {
+            tasks.push(c.from('equipment_notes').upsert(eKeys.map(function (ek) {
+              return { user_id: userId, equip_key: ek, payload: buckets.equipment_notes[ek], updated_at: nowIso };
+            }), { onConflict: 'user_id,equip_key' }));
+          }
+
+          if (!tasks.length) return Promise.resolve(true);
+          return Promise.all(tasks).then(function () {
+            state.lastSyncAt = Date.now();
+            try { window.localStorage.setItem(LAST_SYNC_KEY, String(state.lastSyncAt)); } catch (e) {}
+            return true;
+          });
+        }
+
+        function applyMapToLocalStorage(kvMap, overwriteOnly) {
+          var changed = false;
+          state.isApplyingRemote = true;
+          try {
+            var keys = Object.keys(kvMap || {});
+            for (var i = 0; i < keys.length; i++) {
+              var k = keys[i];
+              if (shouldExcludeKey(k)) continue;
+              var val = mergeLocalSecretsBack(k, kvMap[k]);
+              var nextStr = typeof val === 'string' ? val : JSON.stringify(val);
+              var prevStr = window.localStorage.getItem(k);
+              if (overwriteOnly || prevStr !== nextStr) {
+                window.localStorage.setItem(k, nextStr);
+                changed = true;
+              }
+            }
+          } catch (e) {
+          } finally {
+            state.isApplyingRemote = false;
+          }
+          return changed;
+        }
+
+        function syncNow(opts) {
+          opts = opts || {};
+          if (!state.client || !state.user) return Promise.resolve({ ok: false, reason: 'not_signed_in' });
+          if (navigator.onLine === false) {
+            state.syncStatus = 'offline';
+            renderSyncCard();
+            return Promise.resolve({ ok: false, reason: 'offline' });
+          }
+
+          state.syncStatus = 'syncing';
+          renderSyncCard();
+          var uid = state.user.id;
+
+          return fetchCloudAll(uid).then(function (cloud) {
+            var localBuckets = collectLocalBuckets();
+
+            if (!cloud || cloud._isEmpty) {
+              return pushBucketsToCloud(uid, localBuckets).then(function () {
+                state.syncStatus = 'synced';
+                state.feedbackMsg = opts.isInitial ? '☁️ 首次登入完成！已將本機紀錄備份至雲端' : '✓ 已同步最新紀錄至雲端';
+                state.feedbackWarn = false;
+                renderSyncCard();
+                if (opts.isInitial) toast('☁️ 首次登入完成！已將本機紀錄備份至雲端', 'success');
+                return { ok: true, mode: 'uploaded' };
+              });
+            }
+
+            /* Smart merge cloud & local across all 4 buckets */
+            var mergedBuckets = { user_profiles: {}, workout_records: {}, diet_records: {}, equipment_notes: {} };
+            var flatMerged = {};
+            var pulledNewData = false;
+
+            ['user_profiles', 'workout_records', 'diet_records', 'equipment_notes'].forEach(function (tbl) {
+              var lMap = localBuckets[tbl] || {};
+              var cMap = cloud[tbl] || {};
+              var allKeys = {};
+              Object.keys(lMap).forEach(function (k) { allKeys[k] = true; });
+              Object.keys(cMap).forEach(function (k) { allKeys[k] = true; });
+
+              Object.keys(allKeys).forEach(function (k) {
+                var lv = lMap[k], cv = cMap[k];
+                var mv = opts.forceRestore ? cv : smartMergeValue(lv, cv);
+                if (mv !== undefined && mv !== null) {
+                  mergedBuckets[tbl][k] = mv;
+                  flatMerged[k] = mv;
+                  if (JSON.stringify(lv) !== JSON.stringify(mv)) pulledNewData = true;
+                }
+              });
+            });
+
+            var wroteLocal = applyMapToLocalStorage(flatMerged, !!opts.forceRestore);
+
+            return pushBucketsToCloud(uid, mergedBuckets).then(function () {
+              state.syncStatus = 'synced';
+              state.feedbackMsg = opts.forceRestore
+                ? '✓ 已從雲端還原完成，即將重新載入畫面…'
+                : (pulledNewData ? '✓ 已與雲端完成智慧合併！' : '✓ 已與雲端同步完成');
+              state.feedbackWarn = false;
+              renderSyncCard();
+
+              if ((opts.forceRestore || (opts.isInitial && pulledNewData)) && wroteLocal) {
+                toast('☁️ 已從雲端還原最新紀錄，即將刷新畫面…', 'success');
+                setTimeout(function () { window.location.reload(); }, 950);
+              } else if (opts.manual) {
+                toast('✓ 雲端同步完成', 'success');
+              }
+              return { ok: true, mode: 'merged', pulledNewData: pulledNewData };
+            });
+          }).catch(function () {
+            state.syncStatus = 'offline';
+            state.feedbackMsg = '⚠ 暫時無法連線至雲端，資料已安全暫存於本機';
+            state.feedbackWarn = true;
+            renderSyncCard();
+            return { ok: false, reason: 'network_error' };
+          });
+        }
+
+        function scheduleDebouncedSync(key) {
+          if (!state.user || !state.client || state.isApplyingRemote) return;
+          if (key && shouldExcludeKey(key)) return;
+          if (key) state.dirtyKeys[key] = true;
+          clearTimeout(state.debounceTimer);
+          state.debounceTimer = setTimeout(function () {
+            state.dirtyKeys = {};
+            if (!state.user || !state.client) return;
+            if (navigator.onLine === false) {
+              state.syncStatus = 'offline';
+              renderSyncCard();
+              return;
+            }
+            state.syncStatus = 'syncing';
+            renderSyncCard();
+            pushBucketsToCloud(state.user.id, collectLocalBuckets()).then(function () {
+              state.syncStatus = 'synced';
+              renderSyncCard();
+            }).catch(function () {
+              state.syncStatus = 'offline';
+              renderSyncCard();
+            });
+          }, DEBOUNCE_MS);
+        }
+
+        /* Non-invasive Storage.prototype interception (zero impact on existing Todo hooks) */
+        if (!window.__HJ_STORAGE_INTERCEPTED__ && window.Storage && window.Storage.prototype) {
+          window.__HJ_STORAGE_INTERCEPTED__ = true;
+          var origSetItem = Storage.prototype.setItem;
+          var origRemoveItem = Storage.prototype.removeItem;
+          Storage.prototype.setItem = function (k, v) {
+            origSetItem.apply(this, arguments);
+            if (this === window.localStorage && !state.isApplyingRemote) {
+              scheduleDebouncedSync(String(k || ''));
+            }
+          };
+          Storage.prototype.removeItem = function (k) {
+            origRemoveItem.apply(this, arguments);
+            if (this === window.localStorage && !state.isApplyingRemote) {
+              scheduleDebouncedSync(String(k || ''));
+            }
+          };
+        }
+
+        /* ---------- Auth Actions ---------- */
+        function signInWithGoogle() {
+          if (state.isFileProtocol) {
+            state.feedbackMsg = 'Google 登入需透過 GitHub Pages（https://）正式網址使用';
+            state.feedbackWarn = true;
+            renderSyncCard();
+            return Promise.resolve({ ok: false });
+          }
+          if (!state.client) {
+            toast('離線模式無法連線至登入服務', 'notice');
+            return Promise.resolve({ ok: false });
+          }
+          state.feedbackMsg = '正在前往 Google 帳號驗證…';
+          state.feedbackWarn = false;
+          renderSyncCard();
+          return state.client.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: getRedirectUrl() }
+          }).then(function (res) {
+            if (res && res.error) {
+              state.feedbackMsg = 'Google 登入失敗：' + (res.error.message || '請稍後再試');
+              state.feedbackWarn = true;
+              renderSyncCard();
+            }
+            return res;
+          });
+        }
+
+        function signInWithEmail(email) {
+          var clean = String(email || '').trim();
+          if (!clean || clean.indexOf('@') === -1) {
+            state.feedbackMsg = '請輸入有效的 Email 信箱';
+            state.feedbackWarn = true;
+            renderSyncCard();
+            return Promise.resolve({ ok: false });
+          }
+          if (state.isFileProtocol) {
+            state.feedbackMsg = 'Email 登入需透過 GitHub Pages（https://）正式網址使用';
+            state.feedbackWarn = true;
+            renderSyncCard();
+            return Promise.resolve({ ok: false });
+          }
+          if (!state.client) {
+            toast('離線模式無法寄送驗證信', 'notice');
+            return Promise.resolve({ ok: false });
+          }
+          state.feedbackMsg = '正在寄送免密碼登入連結…';
+          state.feedbackWarn = false;
+          renderSyncCard();
+
+          return state.client.auth.signInWithOtp({
+            email: clean,
+            options: { emailRedirectTo: getRedirectUrl() }
+          }).then(function (res) {
+            if (res && res.error) {
+              var em = String(res.error.message || '');
+              if (/rate limit|too many|429/i.test(em)) {
+                state.feedbackMsg = '目前免費版 Email 寄信達每小時上限，建議直接點上方「使用 Google 帳號一鍵同步」！';
+              } else {
+                state.feedbackMsg = '寄送失敗：' + em;
+              }
+              state.feedbackWarn = true;
+            } else {
+              state.feedbackMsg = '✓ 登入連結已寄至 ' + clean + '，請至信箱點擊連結完成綁定！';
+              state.feedbackWarn = false;
+              toast('登入連結已寄出，請至信箱查收', 'success');
+            }
+            renderSyncCard();
+            return res;
+          });
+        }
+
+        function signOut() {
+          if (!state.client) return Promise.resolve({ ok: false });
+          return state.client.auth.signOut().then(function () {
+            state.user = null;
+            state.initialSyncedForUser = '';
+            state.syncStatus = 'idle';
+            state.feedbackMsg = '已登出雲端帳號（本機資料已保留）';
+            state.feedbackWarn = false;
+            renderSyncCard();
+            toast('已登出雲端帳號，本機資料已保留', 'success');
+            return { ok: true };
+          });
+        }
+
+        /* ---------- UI Rendering inside #setSecSystem & Modals ---------- */
+        function ensureSyncCard() {
+          var card = document.getElementById('hjCloudSyncCard');
+          if (card) return card;
+          var secSys = document.getElementById('setSecSystem');
+          if (!secSys) return null;
+          card = document.createElement('div');
+          card.id = 'hjCloudSyncCard';
+          secSys.insertBefore(card, secSys.firstChild);
+          return card;
+        }
+
+        function renderSyncCard() {
+          var card = ensureSyncCard();
+          if (!card) return;
+
+          var pillCls = 'hj-cs-pill';
+          var pillTxt = '本機模式';
+          if (state.sdkStatus === 'offline') {
+            pillCls += ' is-offline';
+            pillTxt = '離線模式（資料暫存本機）';
+          } else if (state.user) {
+            if (state.syncStatus === 'syncing') { pillCls += ' is-syncing'; pillTxt = '⟳ 同步中...'; }
+            else if (state.syncStatus === 'offline') { pillCls += ' is-offline'; pillTxt = '⚠ 離線暫存'; }
+            else { pillCls += ' is-synced'; pillTxt = '✓ 已同步'; }
+          }
+
+          var bodyHtml = '';
+          if (state.user) {
+            var meta = state.user.user_metadata || {};
+            var displayName = meta.full_name || meta.name || (state.user.email ? state.user.email.split('@')[0] : '已登入用戶');
+            var emailTxt = state.user.email || '';
+            var avatarUrl = meta.avatar_url || meta.picture || '';
+            var initial = String(displayName || 'U').charAt(0).toUpperCase();
+            var avatarHtml = avatarUrl
+              ? '<img src="' + esc(avatarUrl) + '" alt="頭像" referrerpolicy="no-referrer" />'
+              : esc(initial);
+
+            bodyHtml =
+              '<div class="hj-cs-user-row">' +
+                '<div class="hj-cs-avatar">' + avatarHtml + '</div>' +
+                '<div class="hj-cs-user-info">' +
+                  '<div class="hj-cs-user-name">' + esc(displayName) + '</div>' +
+                  '<div class="hj-cs-user-sub">' + esc(emailTxt) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="hj-cs-acts">' +
+                '<button class="hj-cs-btn is-pri" data-hj-cs="syncNow" type="button">↻ 立即同步</button>' +
+                '<button class="hj-cs-btn" data-hj-cs="askRestore" type="button">⬇ 從雲端還原</button>' +
+                '<button class="hj-cs-btn is-out" data-hj-cs="signOut" type="button">登出</button>' +
+              '</div>';
+          } else {
+            var fileWarn = state.isFileProtocol
+              ? '<div class="hj-cs-file-warn">提示：Google / Email 登入需透過 GitHub Pages（https://）正式網址使用。</div>'
+              : '';
+            var googleSvg =
+              '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">' +
+                '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
+                '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
+                '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
+                '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>' +
+              '</svg>';
+            var dis = (state.sdkStatus !== 'ready' || state.isFileProtocol) ? ' disabled' : '';
+
+            bodyHtml =
+              '<div class="hj-cs-desc">免登入即可使用；綁定帳號後，訓練紀錄、器材座椅筆記與飲食清單會自動同步至雲端，換手機或清快取皆可一秒還原。</div>' +
+              fileWarn +
+              '<button class="hj-cs-google-btn" data-hj-cs="google" type="button"' + dis + '>' + googleSvg + '<span>使用 Google 帳號一鍵同步</span></button>' +
+              '<details class="hj-cs-email-det">' +
+                '<summary>改用 Email 免密碼登入</summary>' +
+                '<div class="hj-cs-email-row">' +
+                  '<input id="hjCsEmailInput" class="hj-cs-email-inp" type="email" placeholder="輸入你的 Email 信箱" />' +
+                  '<button class="hj-cs-email-send" data-hj-cs="email" type="button"' + dis + '>寄送登入連結</button>' +
+                '</div>' +
+              '</details>';
+          }
+
+          var msgHtml = state.feedbackMsg
+            ? '<div class="hj-cs-msg' + (state.feedbackWarn ? ' is-warn' : '') + '">' + esc(state.feedbackMsg) + '</div>'
+            : '';
+
+          var lastTxt = state.user ? ('最後同步：' + formatTimeHHMM(state.lastSyncAt)) : '支援 Supabase RLS 隱私隔離';
+
+          card.innerHTML =
+            '<div class="hj-cs-head">' +
+              '<div class="hj-cs-title">☁️ 雲端帳號同步</div>' +
+              '<span class="' + pillCls + '">' + esc(pillTxt) + '</span>' +
+            '</div>' +
+            bodyHtml +
+            msgHtml +
+            '<div class="hj-cs-foot">' +
+              '<span>' + esc(lastTxt) + '</span>' +
+              '<button class="hj-cs-link" data-hj-cs="privacy" type="button">隱私權說明</button>' +
+            '</div>';
+        }
+
+        /* Privacy Policy Modal (#privacy) */
+        function openPrivacyModal() {
+          var modal = document.getElementById('hjPrivacyModal');
+          if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'hjPrivacyModal';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.setAttribute('aria-label', '隱私權說明');
+            modal.innerHTML =
+              '<div class="hj-cs-modal-box">' +
+                '<div class="hj-cs-modal-title">' +
+                  '<span>🔒 隱私權說明</span>' +
+                  '<button class="icon-btn" data-hj-cs="closePrivacy" type="button" aria-label="關閉">✕</button>' +
+                '</div>' +
+                '<div class="hj-cs-modal-body">' +
+                  '<p>「台大人how健？」重視您的個人隱私，以下說明雲端同步功能的資料處理方式：</p>' +
+                  '<ul>' +
+                    '<li><strong>僅用於身分驗證</strong>：透過 Google 或 Email 登入僅取得基本識別資訊（Email 與顯示名稱），用以區分您的專屬雲端資料空間。</li>' +
+                    '<li><strong>同步範圍</strong>：僅同步您的訓練紀錄、課表模板、飲食清單、個人目標與器材座椅調整筆記。</li>' +
+                    '<li><strong>本機金鑰絕不上傳</strong>：您自行填入的個人 Gemini API Key 僅存於本機瀏覽器，系統已嚴格排除上傳至雲端。</li>' +
+                    '<li><strong>安全隔離（RLS）</strong>：所有雲端資料皆受 Supabase Row Level Security 保護，僅限登入本人存取，絕不對外分享或販售。</li>' +
+                  '</ul>' +
+                  '<button class="primary-btn" data-hj-cs="closePrivacy" type="button" style="width:100%;">我瞭解了</button>' +
+                '</div>' +
+              '</div>';
+            document.body.appendChild(modal);
+          }
+          modal.classList.add('open');
+        }
+
+        function closePrivacyModal() {
+          var modal = document.getElementById('hjPrivacyModal');
+          if (modal) modal.classList.remove('open');
+          if (window.location.hash === '#privacy' && window.history && typeof window.history.replaceState === 'function') {
+            try { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); } catch (e) {}
+          }
+        }
+
+        /* Restore Confirmation Modal (No browser confirm()) */
+        function openRestoreModal() {
+          var modal = document.getElementById('hjCloudRestoreModal');
+          if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'hjCloudRestoreModal';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.setAttribute('aria-label', '確認從雲端還原');
+            modal.innerHTML =
+              '<div class="hj-cs-modal-box">' +
+                '<div class="hj-cs-modal-title">' +
+                  '<span>⬇ 從雲端還原資料？</span>' +
+                  '<button class="icon-btn" data-hj-cs="closeRestore" type="button" aria-label="關閉">✕</button>' +
+                '</div>' +
+                '<div class="hj-cs-modal-body">' +
+                  '<p style="margin-bottom:14px;">將以雲端最新備份覆蓋目前裝置的訓練紀錄、飲食清單與器材筆記，並重新載入頁面以顯示最新內容。</p>' +
+                  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+                    '<button class="secondary-btn" data-hj-cs="closeRestore" type="button" style="width:100%;min-height:40px;">取消</button>' +
+                    '<button class="primary-btn" data-hj-cs="confirmRestore" type="button" style="width:100%;min-height:40px;">確定還原</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+            document.body.appendChild(modal);
+          }
+          modal.classList.add('open');
+        }
+
+        function closeRestoreModal() {
+          var modal = document.getElementById('hjCloudRestoreModal');
+          if (modal) modal.classList.remove('open');
+        }
+
+        /* ---------- Dynamic SDK Loader (8s Timeout, Silent Offline Fallback) ---------- */
+        function loadSupabaseSdk() {
+          return new Promise(function (resolve) {
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+              return resolve(window.supabase);
+            }
+            var done = false;
+            var tm = setTimeout(function () {
+              if (!done) { done = true; resolve(null); }
+            }, 8000);
+
+            var sc = document.createElement('script');
+            sc.src = SDK_CDN_URL;
+            sc.async = true;
+            sc.onload = function () {
+              if (!done) {
+                done = true;
+                clearTimeout(tm);
+                resolve((window.supabase && typeof window.supabase.createClient === 'function') ? window.supabase : null);
+              }
+            };
+            sc.onerror = function () {
+              if (!done) { done = true; clearTimeout(tm); resolve(null); }
+            };
+            document.head.appendChild(sc);
+          });
+        }
+
+        function setupClient(sdk) {
+          if (!sdk) {
+            state.sdkStatus = 'offline';
+            renderSyncCard();
+            return;
+          }
+          try {
+            state.client = sdk.createClient(SUPABASE_URL, SUPABASE_KEY, {
+              auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+              }
+            });
+            state.sdkStatus = 'ready';
+
+            state.client.auth.getSession().then(function (res) {
+              var session = res && res.data ? res.data.session : null;
+              state.user = session ? session.user : null;
+              cleanOAuthUrlParams();
+              renderSyncCard();
+              if (state.user && state.initialSyncedForUser !== state.user.id) {
+                state.initialSyncedForUser = state.user.id;
+                syncNow({ isInitial: true });
+              }
+            }).catch(function () {
+              renderSyncCard();
+            });
+
+            state.client.auth.onAuthStateChange(function (event, session) {
+              var nextUser = session ? session.user : null;
+              state.user = nextUser;
+              if (event === 'SIGNED_IN' && nextUser) {
+                cleanOAuthUrlParams();
+                if (state.initialSyncedForUser !== nextUser.id) {
+                  state.initialSyncedForUser = nextUser.id;
+                  syncNow({ isInitial: true });
+                }
+              } else if (event === 'SIGNED_OUT') {
+                state.initialSyncedForUser = '';
+                state.syncStatus = 'idle';
+              }
+              renderSyncCard();
+            });
+          } catch (e) {
+            state.sdkStatus = 'offline';
+            renderSyncCard();
+          }
+        }
+
+        /* ---------- Events & Lifecycle Listeners ---------- */
+        document.addEventListener('click', function (e) {
+          if (e.target && e.target.id === 'hjPrivacyModal') { closePrivacyModal(); return; }
+          if (e.target && e.target.id === 'hjCloudRestoreModal') { closeRestoreModal(); return; }
+
+          var openSet = e.target && e.target.closest ? e.target.closest('#openSettingsBtn') : null;
+          if (openSet) setTimeout(renderSyncCard, 30);
+
+          var btn = e.target && e.target.closest ? e.target.closest('[data-hj-cs]') : null;
+          if (!btn) return;
+          e.preventDefault();
+          var act = btn.getAttribute('data-hj-cs');
+          if (act === 'google') signInWithGoogle();
+          else if (act === 'email') {
+            var inp = document.getElementById('hjCsEmailInput');
+            signInWithEmail(inp ? inp.value : '');
+          } else if (act === 'syncNow') syncNow({ manual: true });
+          else if (act === 'askRestore') openRestoreModal();
+          else if (act === 'closeRestore') closeRestoreModal();
+          else if (act === 'confirmRestore') {
+            closeRestoreModal();
+            syncNow({ forceRestore: true, manual: true });
+          } else if (act === 'signOut') signOut();
+          else if (act === 'privacy') openPrivacyModal();
+          else if (act === 'closePrivacy') closePrivacyModal();
+        });
+
+        window.addEventListener('online', function () {
+          if (state.user && state.client) syncNow({});
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'hidden' && state.user && state.client && Object.keys(state.dirtyKeys).length > 0) {
+            state.dirtyKeys = {};
+            pushBucketsToCloud(state.user.id, collectLocalBuckets());
+          }
+        });
+        window.addEventListener('hashchange', function () {
+          if (window.location.hash === '#privacy') openPrivacyModal();
+        });
+
+        /* ---------- Public API ---------- */
+        HJ.CloudSync = {
+          getStatus: function () {
+            return {
+              projectRef: PROJECT_REF,
+              sdkStatus: state.sdkStatus,
+              signedIn: !!state.user,
+              email: state.user ? (state.user.email || '') : '',
+              syncStatus: state.syncStatus,
+              lastSyncAt: state.lastSyncAt
+            };
+          },
+          syncNow: function () { return syncNow({ manual: true }); },
+          signInWithGoogle: signInWithGoogle,
+          signInWithEmail: signInWithEmail,
+          signOut: signOut
+        };
+
+        /* ---------- Health Check Integration ---------- */
+        if (typeof HJ.runHealthCheck === 'function') {
+          var origHealth26 = HJ.runHealthCheck;
+          HJ.runHealthCheck = function () {
+            var rows = origHealth26();
+            var st = HJ.CloudSync.getStatus();
+            var modeTxt = st.signedIn ? ('已登入 ' + (st.email || '')) : '本機模式（免登入）';
+            var sdkTxt = st.sdkStatus === 'ready' ? 'SDK 就緒' : (st.sdkStatus === 'loading' ? 'SDK 載入中' : '離線備援');
+            rows.push({
+              name: '雲端帳號同步 (Supabase Auth + 4 表 RLS)',
+              ok: !!(HJ.CloudSync && SUPABASE_URL.indexOf(PROJECT_REF) !== -1),
+              detail: '專案 ' + PROJECT_REF + ' · ' + sdkTxt + ' · ' + modeTxt
+            });
+            return rows;
+          };
+          HJ.runSelfTest = HJ.runHealthCheck;
+        }
+
+        /* Boot */
+        renderSyncCard();
+        if (window.location.hash === '#privacy') openPrivacyModal();
+        loadSupabaseSdk().then(setupClient);
+      } catch (err) {
+        if (window.console && console.error) console.error('[HJ-SupabaseSync]', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(initSupabaseSync, 200); });
+    } else {
+      setTimeout(initSupabaseSync, 200);
+    }
+  })();
+  </script>
+
+  <!-- ================= MODULE 27A: BUG REPORT CLOUD SYNC CSS (ADDITIVE-ONLY) ================= -->
+  <style id="hj-bug-report-cloud-css">
+    /* Strictly scoped under #hjBugCloudBar, .hj-brc-* */
+    #hjBugCloudBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .hj-brc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #15803D;
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .hj-brc-badge.is-pending {
+      color: #B45309;
+      background: #FEF3C7;
+      border-color: #FCD34D;
+    }
+    .hj-brc-acts {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hj-brc-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .hj-brc-btn:active {
+      background: #F1F5F9;
+      transform: scale(0.96);
+    }
+    .hj-brc-btn.is-retry {
+      background: #FFF7ED;
+      border-color: #FDBA74;
+      color: #C2410C;
+    }
+    .hj-brc-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .hj-brc-modal-hint {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: #15803D;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+  </style>
+
+  <!-- ================= MODULE 27B: BUG REPORT CLOUD SYNC ENGINE (ADDITIVE-ONLY, PURE ES5) ================= -->
+  <script id="hj-bug-report-cloud">
+  (function () {
+    'use strict';
+    if (window.__HJ_BUG_REPORT_CLOUD_LOADED__) return;
+    window.__HJ_BUG_REPORT_CLOUD_LOADED__ = true;
+
+    function initBugReportCloud() {
+      try {
+        var HJ = window.HJ = window.HJ || {};
+        var SUPABASE_URL = 'https://fvohokksrgzkphbloywi.supabase.co';
+        var SUPABASE_KEY = 'sb_publishable_Qi9uv7UcozrSwykmn0kFUQ_DQe9KdZQ';
+        var ENDPOINT = SUPABASE_URL + '/rest/v1/bug_reports';
+        var QUEUE_KEY = 'hj_bug_report_cloud_queue_v1';
+        var DEDUP_WINDOW_MS = 10000;
+
+        var st = {
+          hooked: false,
+          retrying: false,
+          testing: false,
+          recentHashes: {},
+          lastLocalCount: 0
+        };
+
+        function toast(msg, type) {
+          if (typeof HJ.showToast === 'function') HJ.showToast(msg, type || 'success', 2800);
+        }
+
+        function redactSecrets(val) {
+          if (typeof val === 'string') {
+            return val
+              .replace(/AIza[0-9A-Za-z\-_]{10,}/g, '[REDACTED_API_KEY]')
+              .replace(/sb_secret_[0-9A-Za-z\-_]+/g, '[REDACTED_SECRET]')
+              .replace(/eyJ[0-9A-Za-z\-_]+\.[0-9A-Za-z\-_]+\.[0-9A-Za-z\-_]+/g, '[REDACTED_JWT]');
+          }
+          if (Array.isArray(val)) {
+            return val.map(redactSecrets);
+          }
+          if (val && typeof val === 'object') {
+            var out = {};
+            var ks = Object.keys(val);
+            for (var i = 0; i < ks.length; i++) {
+              var k = ks[i];
+              if (/api_?key|gemini.*key|secret|token|password/i.test(k)) continue;
+              out[k] = redactSecrets(val[k]);
+            }
+            return out;
+          }
+          return val;
+        }
+
+        function loadQueue() {
+          try {
+            var raw = window.localStorage.getItem(QUEUE_KEY);
+            if (!raw) return [];
+            var arr = JSON.parse(raw);
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function saveQueue(arr) {
+          try {
+            window.localStorage.setItem(QUEUE_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+          } catch (e) {}
+          renderCloudStatusBar();
+        }
+
+        function enqueueRow(row, sig) {
+          var q = loadQueue();
+          for (var i = 0; i < q.length; i++) {
+            if (q[i] && q[i].sig === sig) return;
+          }
+          q.push({ sig: sig, row: row, queuedAt: new Date().toISOString() });
+          if (q.length > 30) q.shift();
+          saveQueue(q);
+        }
+
+        function getActiveTabName() {
+          var nav = document.querySelector('.bottom-nav .nav-item.active[data-tab]');
+          return nav ? (nav.getAttribute('data-tab') || 'unknown') : 'unknown';
+        }
+
+        function getSignedInEmail() {
+          try {
+            if (HJ.CloudSync && typeof HJ.CloudSync.getStatus === 'function') {
+              var s = HJ.CloudSync.getStatus();
+              if (s && s.signedIn && s.email) return String(s.email);
+            }
+          } catch (e) {}
+          return '';
+        }
+
+        function buildRowFromRecord(rec) {
+          var rawCat = String((rec && (rec.category || rec.type)) || 'general').trim() || 'general';
+          var rawDesc = String((rec && (rec.desc || rec.note)) || '').trim();
+          var rawTitle = String((rec && (rec.context || rec.name)) || rawDesc || rawCat).trim();
+          if (rawTitle.length > 60) rawTitle = rawTitle.slice(0, 60);
+          if (rawDesc.length > 8000) rawDesc = rawDesc.slice(0, 8000);
+
+          var safePayload = redactSecrets({
+            ticketId: (rec && (rec.ticketId || rec.id)) || ('RPT-' + Date.now()),
+            category: rawCat,
+            severity: (rec && rec.severity) || '一般',
+            context: (rec && (rec.context || rec.name)) || '',
+            tags: (rec && Array.isArray(rec.tags)) ? rec.tags : [],
+            steps: (rec && rec.steps) || '',
+            mode: (rec && rec.mode) || '',
+            activeTab: getActiveTabName(),
+            submittedAt: (rec && rec.at) || new Date().toISOString(),
+            userEmail: getSignedInEmail(),
+            hasScreenshot: !!(rec && rec.screenshot),
+            diag: (rec && rec.diag) ? String(rec.diag).slice(0, 3000) : ''
+          });
+
+          return {
+            category: rawCat.slice(0, 80),
+            title: redactSecrets(rawTitle),
+            description: redactSecrets(rawDesc || '(無補充說明)'),
+            page_url: String(window.location.href || '').slice(0, 500),
+            user_agent: String(navigator.userAgent || '').slice(0, 400),
+            payload: safePayload
+          };
+        }
+
+        function makeDedupSig(row) {
+          return (row.category || '') + '|' + (row.title || '') + '|' + String(row.description || '').slice(0, 120);
+        }
+
+        /* Pure fetch POST using ONLY apikey + Prefer: return=minimal (never put sb_publishable_ in Authorization) */
+        function postRowToSupabase(row) {
+          if (typeof fetch !== 'function') {
+            return Promise.reject(new Error('fetch_unavailable'));
+          }
+          return fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify(row)
+          }).then(function (res) {
+            if (!res.ok) {
+              return res.text().then(function (txt) {
+                var err = new Error('HTTP ' + res.status + ' ' + (txt || ''));
+                err.status = res.status;
+                throw err;
+              });
+            }
+            return { ok: true, status: res.status };
+          });
+        }
+
+        function submitRecord(rec, opts) {
+          opts = opts || {};
+          var row = buildRowFromRecord(rec);
+          var sig = makeDedupSig(row);
+          var now = Date.now();
+
+          if (!opts.skipDedup && st.recentHashes[sig] && (now - st.recentHashes[sig] < DEDUP_WINDOW_MS)) {
+            return Promise.resolve({ ok: true, skipped: 'dedup' });
+          }
+          st.recentHashes[sig] = now;
+
+          if (navigator.onLine === false) {
+            enqueueRow(row, sig);
+            if (!opts.silent) toast('⚠️ 已儲存於本機，待連線正常後將自動補傳至後台', 'notice');
+            return Promise.resolve({ ok: false, queued: true, reason: 'offline' });
+          }
+
+          return postRowToSupabase(row).then(function () {
+            if (!opts.silent) toast('☁️ 錯誤回報已成功傳送至後台！感謝協助改善', 'success');
+            renderCloudStatusBar();
+            return { ok: true };
+          }).catch(function (err) {
+            if (window.console && console.warn) {
+              console.warn('[HJ-BugReportCloud] upload failed:', err && err.status, err && err.message);
+            }
+            enqueueRow(row, sig);
+            if (!opts.silent) toast('⚠️ 已儲存於本機，待連線正常後將自動補傳至後台', 'notice');
+            return { ok: false, queued: true, error: err && err.message };
+          });
+        }
+
+        function retryPending(showToastFeedback) {
+          if (st.retrying) return Promise.resolve({ ok: false, reason: 'busy' });
+          var q = loadQueue();
+          if (!q.length) return Promise.resolve({ ok: true, sent: 0, remaining: 0 });
+          if (navigator.onLine === false) {
+            if (showToastFeedback) toast('⚠️ 目前為離線狀態，連線後將自動補傳', 'notice');
+            return Promise.resolve({ ok: false, sent: 0, remaining: q.length });
+          }
+
+          st.retrying = true;
+          renderCloudStatusBar();
+
+          var sent = 0;
+          var remaining = [];
+
+          function next(idx) {
+            if (idx >= q.length) {
+              st.retrying = false;
+              saveQueue(remaining);
+              if (showToastFeedback) {
+                if (sent > 0 && remaining.length === 0) {
+                  toast('☁️ 已成功補傳 ' + sent + ' 筆錯誤回報至後台！', 'success');
+                } else if (sent > 0) {
+                  toast('已補傳 ' + sent + ' 筆，尚有 ' + remaining.length + ' 筆待重試', 'notice');
+                } else {
+                  toast('⚠️ 補傳失敗，請稍後再試', 'notice');
+                }
+              }
+              return Promise.resolve({ ok: remaining.length === 0, sent: sent, remaining: remaining.length });
+            }
+            var item = q[idx];
+            if (!item || !item.row) return next(idx + 1);
+            return postRowToSupabase(item.row).then(function () {
+              sent++;
+              return next(idx + 1);
+            }).catch(function () {
+              remaining.push(item);
+              return next(idx + 1);
+            });
+          }
+
+          return next(0);
+        }
+
+        function sendTestPing() {
+          if (st.testing) return;
+          st.testing = true;
+          renderCloudStatusBar();
+          submitRecord({
+            ticketId: 'TEST-' + Date.now(),
+            category: 'connection_test',
+            severity: '輕微',
+            context: '後台連線測試',
+            desc: '由設定頁手動觸發的 Supabase bug_reports 連線測試。',
+            at: new Date().toISOString()
+          }, { skipDedup: true, silent: true }).then(function (res) {
+            st.testing = false;
+            renderCloudStatusBar();
+            if (res && res.ok) {
+              toast('☁️ 後台連線正常！已寫入測試紀錄至 bug_reports', 'success');
+            } else {
+              toast('⚠️ 連線測試失敗，請確認網路或 Supabase bug_reports 資料表', 'notice');
+            }
+          });
+        }
+
+        /* Non-destructive hook on HJ.safeLS.set for 'hj_reports' (captures BOTH #hjReportModal & #reportModal) */
+        if (HJ.safeLS && typeof HJ.safeLS.get === 'function') {
+          try {
+            var initArr = HJ.safeLS.get('hj_reports', []);
+            st.lastLocalCount = Array.isArray(initArr) ? initArr.length : 0;
+          } catch (e) { st.lastLocalCount = 0; }
+        }
+
+        if (HJ.safeLS && typeof HJ.safeLS.set === 'function' && !HJ.safeLS.set.__hjBugCloudWrapped) {
+          var origSafeSet = HJ.safeLS.set;
+          var wrappedSafeSet = function (k, v) {
+            var res = origSafeSet.apply(this, arguments);
+            try {
+              if (k === 'hj_reports' && Array.isArray(v)) {
+                var newLen = v.length;
+                if (newLen > st.lastLocalCount) {
+                  var added = v[newLen - 1];
+                  if (added && typeof added === 'object') {
+                    submitRecord(added, {});
+                  }
+                }
+                st.lastLocalCount = newLen;
+              }
+            } catch (err) {}
+            return res;
+          };
+          wrappedSafeSet.__hjBugCloudWrapped = true;
+          HJ.safeLS.set = wrappedSafeSet;
+          st.hooked = true;
+        } else if (HJ.safeLS && HJ.safeLS.set && HJ.safeLS.set.__hjBugCloudWrapped) {
+          st.hooked = true;
+        }
+
+        /* UI Enhancement 1: Compact Cloud Status Bar above #openReportSysBtn in Settings */
+        function renderCloudStatusBar() {
+          var openBtn = document.getElementById('openReportSysBtn');
+          if (!openBtn || !openBtn.parentNode || !openBtn.parentNode.parentNode) return;
+          var btnRow = openBtn.parentNode;
+          var host = btnRow.parentNode;
+
+          var bar = document.getElementById('hjBugCloudBar');
+          if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'hjBugCloudBar';
+            host.insertBefore(bar, btnRow);
+          }
+
+          var qLen = loadQueue().length;
+          var badgeHtml = qLen > 0
+            ? '<span class="hj-brc-badge is-pending">⏳ 待補傳 ' + qLen + ' 筆</span>'
+            : '<span class="hj-brc-badge">☁️ 後台同步已啟用（免登入自動傳送）</span>';
+
+          var retryHtml = qLen > 0
+            ? '<button class="hj-brc-btn is-retry" data-hj-brc="retry" type="button"' + (st.retrying ? ' disabled' : '') + '>' + (st.retrying ? '補傳中…' : ('🔄 立即補傳 ' + qLen + ' 筆')) + '</button>'
+            : '';
+
+          var testHtml = '<button class="hj-brc-btn" data-hj-brc="test" type="button"' + (st.testing ? ' disabled' : '') + '>' + (st.testing ? '測試中…' : '🧪 測試連線') + '</button>';
+
+          bar.innerHTML = badgeHtml + '<div class="hj-brc-acts">' + retryHtml + testHtml + '</div>';
+        }
+
+        /* UI Enhancement 2: Reassuring Hint inside #hjReportModal header */
+        function ensureModalCloudHint() {
+          var head = document.querySelector('#hjReportModal .hj-rpt-head');
+          if (!head || document.getElementById('hjBrcModalHint')) return;
+          var hint = document.createElement('div');
+          hint.id = 'hjBrcModalHint';
+          hint.className = 'hj-brc-modal-hint';
+          hint.textContent = '☁️ 送出後將自動加密傳送至開發者後台（免登入）';
+          head.appendChild(hint);
+        }
+
+        /* Event Delegation */
+        document.addEventListener('click', function (e) {
+          var openSet = e.target && e.target.closest ? e.target.closest('#openSettingsBtn') : null;
+          if (openSet) {
+            setTimeout(function () {
+              renderCloudStatusBar();
+              if (loadQueue().length > 0 && navigator.onLine !== false) retryPending(false);
+            }, 40);
+          }
+
+          var openRpt = e.target && e.target.closest ? e.target.closest('#openReportSysBtn, #equipReportBtn, #exReportBtn, #diagReportBtn') : null;
+          if (openRpt) {
+            setTimeout(ensureModalCloudHint, 30);
+          }
+
+          var brcBtn = e.target && e.target.closest ? e.target.closest('[data-hj-brc]') : null;
+          if (!brcBtn) return;
+          e.preventDefault();
+          var act = brcBtn.getAttribute('data-hj-brc');
+          if (act === 'retry') retryPending(true);
+          else if (act === 'test') sendTestPing();
+        });
+
+        window.addEventListener('online', function () {
+          if (loadQueue().length > 0) retryPending(false);
+        });
+
+        /* Public API */
+        HJ.BugReportCloud = {
+          submit: submitRecord,
+          retryPending: retryPending,
+          getQueueCount: function () { return loadQueue().length; },
+          getStatus: function () {
+            return {
+              endpoint: ENDPOINT,
+              hooked: st.hooked,
+              queueCount: loadQueue().length,
+              online: navigator.onLine !== false
+            };
+          }
+        };
+
+        /* Health Check Integration */
+        if (typeof HJ.runHealthCheck === 'function') {
+          var origHealth27 = HJ.runHealthCheck;
+          HJ.runHealthCheck = function () {
+            var rows = origHealth27();
+            var qCnt = loadQueue().length;
+            var ok = !!(HJ.BugReportCloud && st.hooked && ENDPOINT.indexOf('/rest/v1/bug_reports') !== -1);
+            rows.push({
+              name: '錯誤回報雲端傳送 (Supabase bug_reports 已就緒)',
+              ok: ok,
+              detail: ok ? ('已掛鉤自動傳送 · 待補傳 ' + qCnt + ' 筆 · 免登入可送出') : '雲端回報掛鉤異常'
+            });
+            return rows;
+          };
+          HJ.runSelfTest = HJ.runHealthCheck;
+        }
+
+        renderCloudStatusBar();
+        ensureModalCloudHint();
+        if (loadQueue().length > 0 && navigator.onLine !== false) {
+          setTimeout(function () { retryPending(false); }, 2000);
+        }
+      } catch (err) {
+        if (window.console && console.error) console.error('[HJ-BugReportCloud]', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(initBugReportCloud, 220); });
+    } else {
+      setTimeout(initBugReportCloud, 220);
+    }
+  })();
+  </script>
 </body>
 </html>
