@@ -3740,6 +3740,12 @@
       var wrap = HJ.$('trFoodListWrap');
       if (wrap) wrap.innerHTML = buildPresetFoodListHtml();
     }
+    function clampWeight(v) {
+      var n = Number(v);
+      if (!isFinite(n) || n < 0) n = 0;
+      if (n > 399.75) n = 399.75;
+      return Math.round(n * 4) / 4;
+    }
     function splitWeightDigits(v) {
       var c = clampWeight(v);
       var intPart = Math.floor(c);
