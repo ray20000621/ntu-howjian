@@ -24792,6 +24792,11 @@
       color: #C2410C;
       border-color: #FDBA74;
     }
+    .hj-cs-pill.is-error {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border-color: #FCA5A5;
+    }
     .hj-cs-desc {
       font-size: 12px;
       font-weight: 600;
@@ -24900,6 +24905,34 @@
     }
     .hj-cs-msg.is-warn {
       color: #B45309;
+    }
+    .hj-cs-msg.is-err {
+      color: #B91C1C;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 9px;
+      padding: 7px 9px;
+      word-break: break-word;
+    }
+    .hj-cs-counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .hj-cs-cnt-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #E2E8F0;
+    }
+    .hj-cs-cnt-tag.is-ok {
+      background: #ECFDF5;
+      color: #047857;
+      border-color: #A7F3D0;
     }
 
     /* Logged-in User Profile Row */
@@ -25069,9 +25102,10 @@
         var PROJECT_REF = 'fvohokksrgzkphbloywi';
         var SDK_CDN_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
         var LAST_SYNC_KEY = 'hj_cloud_sync_last_at_v1';
-        var DEBOUNCE_MS = 1800;
+        var DEBOUNCE_MS = 1200;
 
-        var RE_EXCLUDE = /^(sb-|supabase\.|hj_cloud_sync_|hj_ntu_crowd_last_report_ts_v1|hj_ntu_crowd_local_report_v1)|api_?key|gemini.*key/i;
+        /* 排除 Supabase Auth Token、個人 API Key，以及已獨立存往 bug_reports 的回報佇列 */
+        var RE_EXCLUDE = /^(sb-|supabase\.|hj_cloud_sync_|hj_ntu_crowd_last_report_ts_v1|hj_ntu_crowd_local_report_v1|hj_reports|hj_bug_report_cloud_queue_v1)|api_?key|gemini.*key/i;
         var RE_EQUIP_NOTE = /equip.*note|seat.*note|gear_note|machine.*note/i;
         var RE_DIET = /diet|food|meal|water|macro|calor|nutri|often|custom_food/i;
         var RE_WORKOUT = /workout|train|tracker|log|session|timer|template|volume|plan|draft|saved|bookmark|favorite|history|pr_|wdf|routine/i;
@@ -25080,10 +25114,13 @@
           sdkStatus: 'loading', /* 'loading' | 'ready' | 'offline' */
           client: null,
           user: null,
-          syncStatus: 'idle',   /* 'idle' | 'syncing' | 'synced' | 'offline' */
+          syncStatus: 'idle',   /* 'idle' | 'syncing' | 'synced' | 'offline' | 'error' */
           lastSyncAt: 0,
+          lastError: '',
+          cloudCounts: null,    /* { profile: 0, workout: 0, diet: 0, equip: 0 } */
           feedbackMsg: '',
           feedbackWarn: false,
+          feedbackErr: false,
           isApplyingRemote: false,
           initialSyncedForUser: '',
           debounceTimer: null,
@@ -25107,7 +25144,7 @@
         }
 
         function toast(msg, type) {
-          if (typeof HJ.showToast === 'function') HJ.showToast(msg, type || 'success', 2600);
+          if (typeof HJ.showToast === 'function') HJ.showToast(msg, type || 'success', 3000);
         }
 
         function formatTimeHHMM(ts) {
@@ -25121,7 +25158,14 @@
           return window.location.origin + window.location.pathname;
         }
 
-        /* Clean OAuth query/hash tokens from URL bar after redirect */
+        function formatSupaError(tbl, err) {
+          if (!err) return '';
+          var code = err.code ? ('[' + err.code + '] ') : '';
+          var status = err.status ? ('(HTTP ' + err.status + ') ') : '';
+          var msg = err.message || err.details || err.hint || String(err);
+          return (tbl ? (tbl + '：') : '') + status + code + msg;
+        }
+
         function cleanOAuthUrlParams() {
           try {
             var search = window.location.search || '';
@@ -25138,6 +25182,7 @@
         /* ---------- Key Classification & Sanitization ---------- */
         function shouldExcludeKey(k) {
           if (!k || typeof k !== 'string') return true;
+          if (k.charAt(0) === '_') return true;
           return RE_EXCLUDE.test(k);
         }
 
@@ -25153,7 +25198,6 @@
           try { return JSON.parse(raw); } catch (e) { return raw; }
         }
 
-        /* Strip sensitive local API keys before uploading hj_cfg */
         function sanitizeForCloud(key, val) {
           if (key === 'hj_cfg' && val && typeof val === 'object' && !Array.isArray(val)) {
             var copy = {};
@@ -25168,7 +25212,6 @@
           return val;
         }
 
-        /* Preserve local API keys when applying remote hj_cfg */
         function mergeLocalSecretsBack(key, remoteVal) {
           if (key === 'hj_cfg' && remoteVal && typeof remoteVal === 'object' && !Array.isArray(remoteVal)) {
             try {
@@ -25199,6 +25242,8 @@
               if (!k || shouldExcludeKey(k)) continue;
               var raw = window.localStorage.getItem(k);
               var parsed = sanitizeForCloud(k, parseStoredValue(raw));
+              /* 嚴格防止將 null / undefined 送入 payload NOT NULL 欄位 */
+              if (parsed === null || parsed === undefined) continue;
               var tbl = classifyTable(k);
               buckets[tbl][k] = parsed;
             }
@@ -25206,10 +25251,67 @@
           return buckets;
         }
 
-        /* Smart non-destructive merge of local & remote JSON values */
-        function smartMergeValue(localVal, remoteVal) {
+        /* 針對 hj_tracker_v1 做智慧合併，避免 planDays 陣列重複串接 */
+        function smartMergeTracker(localVal, remoteVal) {
+          if (!remoteVal || typeof remoteVal !== 'object') return localVal;
+          if (!localVal || typeof localVal !== 'object') return remoteVal;
+
+          var out = Object.assign({}, localVal, remoteVal);
+
+          /* 訓練歷史紀錄：依 id / date+title 去重合併 */
+          var rW = Array.isArray(remoteVal.workouts) ? remoteVal.workouts : [];
+          var lW = Array.isArray(localVal.workouts) ? localVal.workouts : [];
+          var wOut = rW.slice(), wSeen = {};
+          for (var i = 0; i < wOut.length; i++) {
+            var wi = wOut[i];
+            wSeen[(wi && wi.id) ? ('id:' + wi.id) : JSON.stringify(wi)] = true;
+          }
+          for (var j = 0; j < lW.length; j++) {
+            var wl = lW[j];
+            var lSig = (wl && wl.id) ? ('id:' + wl.id) : JSON.stringify(wl);
+            if (!wSeen[lSig]) { wSeen[lSig] = true; wOut.push(wl); }
+          }
+          out.workouts = wOut;
+
+          /* 簽到、飲水、每週完成紀錄：聯集合併 */
+          out.checkins = Object.assign({}, localVal.checkins || {}, remoteVal.checkins || {});
+          out.waterLogs = Object.assign({}, localVal.waterLogs || {}, remoteVal.waterLogs || {});
+          out.weeklyCompleted = Object.assign({}, localVal.weeklyCompleted || {}, remoteVal.weeklyCompleted || {});
+
+          /* 每日飲食紀錄：依日期聯集並去重 */
+          var dOut = Object.assign({}, localVal.dietLogs || {});
+          var rDiet = remoteVal.dietLogs || {};
+          Object.keys(rDiet).forEach(function (dt) {
+            dOut[dt] = smartMergeValue(dOut[dt], rDiet[dt]);
+          });
+          out.dietLogs = dOut;
+
+          /* 體重紀錄：去重合併 */
+          out.bodyWeights = smartMergeValue(localVal.bodyWeights || [], remoteVal.bodyWeights || []);
+
+          /* 課表與分化：優先保留有內容的一方，不串接成重複天數 */
+          if (Array.isArray(remoteVal.planDays) && remoteVal.planDays.length > 0) {
+            out.planDays = remoteVal.planDays;
+          } else if (Array.isArray(localVal.planDays) && localVal.planDays.length > 0) {
+            out.planDays = localVal.planDays;
+          }
+          if (Array.isArray(remoteVal.planDaySplits) && remoteVal.planDaySplits.length > 0) {
+            out.planDaySplits = remoteVal.planDaySplits;
+          } else if (Array.isArray(localVal.planDaySplits) && localVal.planDaySplits.length > 0) {
+            out.planDaySplits = localVal.planDaySplits;
+          }
+
+          /* 今日草稿：保留正在進行的草稿 */
+          if (!remoteVal.activeDraft && localVal.activeDraft) {
+            out.activeDraft = localVal.activeDraft;
+          }
+          return out;
+        }
+
+        function smartMergeValue(localVal, remoteVal, keyName) {
           if (remoteVal === null || remoteVal === undefined) return localVal;
           if (localVal === null || localVal === undefined) return remoteVal;
+          if (keyName === 'hj_tracker_v1') return smartMergeTracker(localVal, remoteVal);
 
           if (Array.isArray(localVal) && Array.isArray(remoteVal)) {
             var outArr = remoteVal.slice();
@@ -25236,7 +25338,7 @@
             for (var rk = 0; rk < rKeys.length; rk++) {
               var key = rKeys[rk];
               if (merged[key] !== undefined && typeof merged[key] === 'object' && typeof remoteVal[key] === 'object') {
-                merged[key] = smartMergeValue(merged[key], remoteVal[key]);
+                merged[key] = smartMergeValue(merged[key], remoteVal[key], key);
               } else {
                 merged[key] = remoteVal[key];
               }
@@ -25247,18 +25349,60 @@
           return remoteVal;
         }
 
-        /* ---------- Supabase 4-Table Read / Write ---------- */
+        /* ---------- Session Verification ---------- */
+        function ensureValidSession() {
+          if (!state.client) return Promise.reject(new Error('Supabase SDK 尚未就緒'));
+          return state.client.auth.getSession().then(function (res) {
+            if (res && res.error) throw new Error('驗證狀態異常：' + res.error.message);
+            var session = res && res.data ? res.data.session : null;
+            if (!session || !session.user || !session.access_token) {
+              throw new Error('登入憑證已過期，請重新點「使用 Google 帳號一鍵同步」');
+            }
+            var expSec = Number(session.expires_at) || 0;
+            if (expSec > 0 && (expSec * 1000 - Date.now()) < 60000) {
+              return state.client.auth.refreshSession().then(function (ref) {
+                var s2 = (ref && ref.data && ref.data.session) ? ref.data.session : session;
+                state.user = s2.user;
+                return s2;
+              }).catch(function () {
+                state.user = session.user;
+                return session;
+              });
+            }
+            state.user = session.user;
+            return session;
+          });
+        }
+
+        /* ---------- Supabase 4-Table Read / Write (Strict Error Checking — No Fake Green Light) ---------- */
         function fetchCloudAll(userId) {
-          if (!state.client || !userId) return Promise.resolve(null);
+          if (!state.client || !userId) return Promise.reject(new Error('尚未登入帳號'));
           var c = state.client;
+          var names = ['user_profiles', 'workout_records', 'diet_records', 'equipment_notes'];
           var p1 = c.from('user_profiles').select('payload,updated_at').eq('user_id', userId).maybeSingle();
           var p2 = c.from('workout_records').select('record_key,payload,updated_at').eq('user_id', userId);
           var p3 = c.from('diet_records').select('record_key,payload,updated_at').eq('user_id', userId);
           var p4 = c.from('equipment_notes').select('equip_key,payload,updated_at').eq('user_id', userId);
 
           return Promise.all([p1, p2, p3, p4]).then(function (res) {
+            var errs = [];
+            for (var ei = 0; ei < res.length; ei++) {
+              if (res[ei] && res[ei].error) {
+                errs.push(formatSupaError(names[ei], res[ei].error));
+              }
+            }
+            if (errs.length > 0) {
+              throw new Error(errs.join('；'));
+            }
+
+            var rawProf = (res[0] && res[0].data && res[0].data.payload && typeof res[0].data.payload === 'object') ? res[0].data.payload : {};
+            var cleanProf = {};
+            Object.keys(rawProf).forEach(function (pk) {
+              if (!shouldExcludeKey(pk)) cleanProf[pk] = rawProf[pk];
+            });
+
             var out = {
-              user_profiles: (res[0] && res[0].data && res[0].data.payload && typeof res[0].data.payload === 'object') ? res[0].data.payload : {},
+              user_profiles: cleanProf,
               workout_records: {},
               diet_records: {},
               equipment_notes: {}
@@ -25272,56 +25416,93 @@
             var eRows = (res[3] && Array.isArray(res[3].data)) ? res[3].data : [];
             for (var k = 0; k < eRows.length; k++) out.equipment_notes[eRows[k].equip_key] = eRows[k].payload;
 
-            var totalCount =
+            var profHasRow = !!(res[0] && res[0].data);
+            var counts = {
+              profile: profHasRow ? 1 : 0,
+              workout: wRows.length,
+              diet: dRows.length,
+              equip: eRows.length
+            };
+            state.cloudCounts = counts;
+            var totalKeys =
               Object.keys(out.user_profiles).length +
               Object.keys(out.workout_records).length +
               Object.keys(out.diet_records).length +
               Object.keys(out.equipment_notes).length;
-            out._isEmpty = totalCount === 0;
+            out._isEmpty = totalKeys === 0;
             return out;
           });
         }
 
         function pushBucketsToCloud(userId, buckets) {
-          if (!state.client || !userId) return Promise.resolve(false);
+          if (!state.client || !userId) return Promise.reject(new Error('尚未登入帳號'));
           var c = state.client;
           var nowIso = new Date().toISOString();
           var tasks = [];
+          var taskNames = [];
 
-          if (buckets.user_profiles && Object.keys(buckets.user_profiles).length > 0) {
-            tasks.push(c.from('user_profiles').upsert({
-              user_id: userId,
-              payload: buckets.user_profiles,
-              updated_at: nowIso
-            }, { onConflict: 'user_id' }));
-          }
+          /* user_profiles 固定帶入 _meta，確保每次同步皆有可驗證的寫入列 */
+          var profPayload = Object.assign({}, buckets.user_profiles || {}, {
+            _meta: { syncedAt: nowIso, app: 'ntu-howjian' }
+          });
+          tasks.push(c.from('user_profiles').upsert({
+            user_id: userId,
+            payload: profPayload,
+            updated_at: nowIso
+          }, { onConflict: 'user_id' }).select('user_id'));
+          taskNames.push('user_profiles');
 
-          var wKeys = Object.keys(buckets.workout_records || {});
+          var wKeys = Object.keys(buckets.workout_records || {}).filter(function (rk) {
+            return buckets.workout_records[rk] !== null && buckets.workout_records[rk] !== undefined;
+          });
           if (wKeys.length > 0) {
             tasks.push(c.from('workout_records').upsert(wKeys.map(function (rk) {
               return { user_id: userId, record_key: rk, payload: buckets.workout_records[rk], updated_at: nowIso };
-            }), { onConflict: 'user_id,record_key' }));
+            }), { onConflict: 'user_id,record_key' }).select('record_key'));
+            taskNames.push('workout_records');
           }
 
-          var dKeys = Object.keys(buckets.diet_records || {});
+          var dKeys = Object.keys(buckets.diet_records || {}).filter(function (rk) {
+            return buckets.diet_records[rk] !== null && buckets.diet_records[rk] !== undefined;
+          });
           if (dKeys.length > 0) {
             tasks.push(c.from('diet_records').upsert(dKeys.map(function (rk) {
               return { user_id: userId, record_key: rk, payload: buckets.diet_records[rk], updated_at: nowIso };
-            }), { onConflict: 'user_id,record_key' }));
+            }), { onConflict: 'user_id,record_key' }).select('record_key'));
+            taskNames.push('diet_records');
           }
 
-          var eKeys = Object.keys(buckets.equipment_notes || {});
+          var eKeys = Object.keys(buckets.equipment_notes || {}).filter(function (ek) {
+            return buckets.equipment_notes[ek] !== null && buckets.equipment_notes[ek] !== undefined;
+          });
           if (eKeys.length > 0) {
             tasks.push(c.from('equipment_notes').upsert(eKeys.map(function (ek) {
               return { user_id: userId, equip_key: ek, payload: buckets.equipment_notes[ek], updated_at: nowIso };
-            }), { onConflict: 'user_id,equip_key' }));
+            }), { onConflict: 'user_id,equip_key' }).select('equip_key'));
+            taskNames.push('equipment_notes');
           }
 
-          if (!tasks.length) return Promise.resolve(true);
-          return Promise.all(tasks).then(function () {
+          return Promise.all(tasks).then(function (results) {
+            var errs = [];
+            for (var i = 0; i < results.length; i++) {
+              if (results[i] && results[i].error) {
+                errs.push(formatSupaError(taskNames[i], results[i].error));
+              }
+            }
+            if (errs.length > 0) {
+              throw new Error(errs.join('；'));
+            }
+
+            state.cloudCounts = {
+              profile: 1,
+              workout: wKeys.length,
+              diet: dKeys.length,
+              equip: eKeys.length
+            };
             state.lastSyncAt = Date.now();
+            state.lastError = '';
             try { window.localStorage.setItem(LAST_SYNC_KEY, String(state.lastSyncAt)); } catch (e) {}
-            return true;
+            return { ok: true, counts: state.cloudCounts };
           });
         }
 
@@ -25334,6 +25515,7 @@
               var k = keys[i];
               if (shouldExcludeKey(k)) continue;
               var val = mergeLocalSecretsBack(k, kvMap[k]);
+              if (val === null || val === undefined) continue;
               var nextStr = typeof val === 'string' ? val : JSON.stringify(val);
               var prevStr = window.localStorage.getItem(k);
               if (overwriteOnly || prevStr !== nextStr) {
@@ -25348,80 +25530,102 @@
           return changed;
         }
 
+        function handleSyncFailure(err, isManual) {
+          var errMsg = (err && err.message) ? err.message : String(err || '未知錯誤');
+          var isOffline = navigator.onLine === false || /Failed to fetch|NetworkError|Load failed/i.test(errMsg);
+          state.syncStatus = isOffline ? 'offline' : 'error';
+          state.lastError = errMsg;
+          state.feedbackMsg = isOffline
+            ? '⚠ 暫時無法連線至雲端，資料已安全暫存於本機'
+            : ('❌ 雲端同步失敗：' + errMsg);
+          state.feedbackWarn = isOffline;
+          state.feedbackErr = !isOffline;
+          if (window.console && console.error) console.error('[HJ-SupabaseSync] Sync failed:', errMsg);
+          renderSyncCard();
+          if (isManual) toast(state.feedbackMsg, 'notice');
+          return { ok: false, error: errMsg };
+        }
+
         function syncNow(opts) {
           opts = opts || {};
           if (!state.client || !state.user) return Promise.resolve({ ok: false, reason: 'not_signed_in' });
           if (navigator.onLine === false) {
             state.syncStatus = 'offline';
+            state.feedbackMsg = '⚠ 目前為離線狀態，資料已安全暫存於本機';
+            state.feedbackWarn = true;
+            state.feedbackErr = false;
             renderSyncCard();
             return Promise.resolve({ ok: false, reason: 'offline' });
           }
 
           state.syncStatus = 'syncing';
+          state.feedbackErr = false;
           renderSyncCard();
-          var uid = state.user.id;
 
-          return fetchCloudAll(uid).then(function (cloud) {
-            var localBuckets = collectLocalBuckets();
+          return ensureValidSession().then(function (session) {
+            var uid = session.user.id;
+            return fetchCloudAll(uid).then(function (cloud) {
+              var localBuckets = collectLocalBuckets();
 
-            if (!cloud || cloud._isEmpty) {
-              return pushBucketsToCloud(uid, localBuckets).then(function () {
-                state.syncStatus = 'synced';
-                state.feedbackMsg = opts.isInitial ? '☁️ 首次登入完成！已將本機紀錄備份至雲端' : '✓ 已同步最新紀錄至雲端';
-                state.feedbackWarn = false;
-                renderSyncCard();
-                if (opts.isInitial) toast('☁️ 首次登入完成！已將本機紀錄備份至雲端', 'success');
-                return { ok: true, mode: 'uploaded' };
-              });
-            }
-
-            /* Smart merge cloud & local across all 4 buckets */
-            var mergedBuckets = { user_profiles: {}, workout_records: {}, diet_records: {}, equipment_notes: {} };
-            var flatMerged = {};
-            var pulledNewData = false;
-
-            ['user_profiles', 'workout_records', 'diet_records', 'equipment_notes'].forEach(function (tbl) {
-              var lMap = localBuckets[tbl] || {};
-              var cMap = cloud[tbl] || {};
-              var allKeys = {};
-              Object.keys(lMap).forEach(function (k) { allKeys[k] = true; });
-              Object.keys(cMap).forEach(function (k) { allKeys[k] = true; });
-
-              Object.keys(allKeys).forEach(function (k) {
-                var lv = lMap[k], cv = cMap[k];
-                var mv = opts.forceRestore ? cv : smartMergeValue(lv, cv);
-                if (mv !== undefined && mv !== null) {
-                  mergedBuckets[tbl][k] = mv;
-                  flatMerged[k] = mv;
-                  if (JSON.stringify(lv) !== JSON.stringify(mv)) pulledNewData = true;
-                }
-              });
-            });
-
-            var wroteLocal = applyMapToLocalStorage(flatMerged, !!opts.forceRestore);
-
-            return pushBucketsToCloud(uid, mergedBuckets).then(function () {
-              state.syncStatus = 'synced';
-              state.feedbackMsg = opts.forceRestore
-                ? '✓ 已從雲端還原完成，即將重新載入畫面…'
-                : (pulledNewData ? '✓ 已與雲端完成智慧合併！' : '✓ 已與雲端同步完成');
-              state.feedbackWarn = false;
-              renderSyncCard();
-
-              if ((opts.forceRestore || (opts.isInitial && pulledNewData)) && wroteLocal) {
-                toast('☁️ 已從雲端還原最新紀錄，即將刷新畫面…', 'success');
-                setTimeout(function () { window.location.reload(); }, 950);
-              } else if (opts.manual) {
-                toast('✓ 雲端同步完成', 'success');
+              if (!cloud || cloud._isEmpty) {
+                return pushBucketsToCloud(uid, localBuckets).then(function () {
+                  state.syncStatus = 'synced';
+                  state.feedbackMsg = opts.isInitial
+                    ? '☁️ 登入成功！已將本機紀錄寫入 Supabase 雲端'
+                    : '✓ 已同步最新紀錄至 Supabase 雲端';
+                  state.feedbackWarn = false;
+                  state.feedbackErr = false;
+                  renderSyncCard();
+                  if (opts.isInitial || opts.manual) toast(state.feedbackMsg, 'success');
+                  return { ok: true, mode: 'uploaded', counts: state.cloudCounts };
+                });
               }
-              return { ok: true, mode: 'merged', pulledNewData: pulledNewData };
+
+              var mergedBuckets = { user_profiles: {}, workout_records: {}, diet_records: {}, equipment_notes: {} };
+              var flatMerged = {};
+              var pulledNewData = false;
+
+              ['user_profiles', 'workout_records', 'diet_records', 'equipment_notes'].forEach(function (tbl) {
+                var lMap = localBuckets[tbl] || {};
+                var cMap = cloud[tbl] || {};
+                var allKeys = {};
+                Object.keys(lMap).forEach(function (k) { allKeys[k] = true; });
+                Object.keys(cMap).forEach(function (k) { allKeys[k] = true; });
+
+                Object.keys(allKeys).forEach(function (k) {
+                  if (shouldExcludeKey(k)) return;
+                  var lv = lMap[k], cv = cMap[k];
+                  var mv = opts.forceRestore ? cv : smartMergeValue(lv, cv, k);
+                  if (mv !== undefined && mv !== null) {
+                    mergedBuckets[tbl][k] = mv;
+                    flatMerged[k] = mv;
+                    if (JSON.stringify(lv) !== JSON.stringify(mv)) pulledNewData = true;
+                  }
+                });
+              });
+
+              var wroteLocal = applyMapToLocalStorage(flatMerged, !!opts.forceRestore);
+
+              return pushBucketsToCloud(uid, mergedBuckets).then(function () {
+                state.syncStatus = 'synced';
+                state.feedbackMsg = opts.forceRestore
+                  ? '✓ 已從雲端還原完成，即將重新載入畫面…'
+                  : (pulledNewData ? '✓ 已與雲端完成智慧合併並寫入！' : '✓ 已與雲端同步完成');
+                state.feedbackWarn = false;
+                state.feedbackErr = false;
+                renderSyncCard();
+
+                if ((opts.forceRestore || (opts.isInitial && pulledNewData)) && wroteLocal) {
+                  toast('☁️ 已從雲端還原最新紀錄，即將刷新畫面…', 'success');
+                  setTimeout(function () { window.location.reload(); }, 950);
+                } else if (opts.manual) {
+                  toast('✓ 雲端同步完成', 'success');
+                }
+                return { ok: true, mode: 'merged', pulledNewData: pulledNewData, counts: state.cloudCounts };
+              });
             });
-          }).catch(function () {
-            state.syncStatus = 'offline';
-            state.feedbackMsg = '⚠ 暫時無法連線至雲端，資料已安全暫存於本機';
-            state.feedbackWarn = true;
-            renderSyncCard();
-            return { ok: false, reason: 'network_error' };
+          }).catch(function (err) {
+            return handleSyncFailure(err, !!(opts.manual || opts.isInitial));
           });
         }
 
@@ -25440,17 +25644,19 @@
             }
             state.syncStatus = 'syncing';
             renderSyncCard();
-            pushBucketsToCloud(state.user.id, collectLocalBuckets()).then(function () {
+            ensureValidSession().then(function (session) {
+              return pushBucketsToCloud(session.user.id, collectLocalBuckets());
+            }).then(function () {
               state.syncStatus = 'synced';
+              state.feedbackWarn = false;
+              state.feedbackErr = false;
               renderSyncCard();
-            }).catch(function () {
-              state.syncStatus = 'offline';
-              renderSyncCard();
+            }).catch(function (err) {
+              handleSyncFailure(err, false);
             });
           }, DEBOUNCE_MS);
         }
 
-        /* Non-invasive Storage.prototype interception (zero impact on existing Todo hooks) */
         if (!window.__HJ_STORAGE_INTERCEPTED__ && window.Storage && window.Storage.prototype) {
           window.__HJ_STORAGE_INTERCEPTED__ = true;
           var origSetItem = Storage.prototype.setItem;
@@ -25474,6 +25680,7 @@
           if (state.isFileProtocol) {
             state.feedbackMsg = 'Google 登入需透過 GitHub Pages（https://）正式網址使用';
             state.feedbackWarn = true;
+            state.feedbackErr = false;
             renderSyncCard();
             return Promise.resolve({ ok: false });
           }
@@ -25483,6 +25690,7 @@
           }
           state.feedbackMsg = '正在前往 Google 帳號驗證…';
           state.feedbackWarn = false;
+          state.feedbackErr = false;
           renderSyncCard();
           return state.client.auth.signInWithOAuth({
             provider: 'google',
@@ -25490,7 +25698,8 @@
           }).then(function (res) {
             if (res && res.error) {
               state.feedbackMsg = 'Google 登入失敗：' + (res.error.message || '請稍後再試');
-              state.feedbackWarn = true;
+              state.feedbackWarn = false;
+              state.feedbackErr = true;
               renderSyncCard();
             }
             return res;
@@ -25502,12 +25711,14 @@
           if (!clean || clean.indexOf('@') === -1) {
             state.feedbackMsg = '請輸入有效的 Email 信箱';
             state.feedbackWarn = true;
+            state.feedbackErr = false;
             renderSyncCard();
             return Promise.resolve({ ok: false });
           }
           if (state.isFileProtocol) {
             state.feedbackMsg = 'Email 登入需透過 GitHub Pages（https://）正式網址使用';
             state.feedbackWarn = true;
+            state.feedbackErr = false;
             renderSyncCard();
             return Promise.resolve({ ok: false });
           }
@@ -25517,6 +25728,7 @@
           }
           state.feedbackMsg = '正在寄送免密碼登入連結…';
           state.feedbackWarn = false;
+          state.feedbackErr = false;
           renderSyncCard();
 
           return state.client.auth.signInWithOtp({
@@ -25530,10 +25742,12 @@
               } else {
                 state.feedbackMsg = '寄送失敗：' + em;
               }
-              state.feedbackWarn = true;
+              state.feedbackWarn = false;
+              state.feedbackErr = true;
             } else {
               state.feedbackMsg = '✓ 登入連結已寄至 ' + clean + '，請至信箱點擊連結完成綁定！';
               state.feedbackWarn = false;
+              state.feedbackErr = false;
               toast('登入連結已寄出，請至信箱查收', 'success');
             }
             renderSyncCard();
@@ -25543,12 +25757,33 @@
 
         function signOut() {
           if (!state.client) return Promise.resolve({ ok: false });
-          return state.client.auth.signOut().then(function () {
+          clearTimeout(state.debounceTimer);
+          /* 登出前先嘗試把本機最新進度寫回雲端（最長等 2.5 秒），絕不清空本機資料 */
+          var flushPromise = (state.user && navigator.onLine !== false)
+            ? new Promise(function (resolve) {
+                var done = false;
+                var tm = setTimeout(function () { if (!done) { done = true; resolve(); } }, 2500);
+                ensureValidSession().then(function (session) {
+                  return pushBucketsToCloud(session.user.id, collectLocalBuckets());
+                }).then(function () {
+                  if (!done) { done = true; clearTimeout(tm); resolve(); }
+                }).catch(function () {
+                  if (!done) { done = true; clearTimeout(tm); resolve(); }
+                });
+              })
+            : Promise.resolve();
+
+          return flushPromise.then(function () {
+            return state.client.auth.signOut();
+          }).then(function () {
             state.user = null;
             state.initialSyncedForUser = '';
             state.syncStatus = 'idle';
+            state.cloudCounts = null;
+            state.lastError = '';
             state.feedbackMsg = '已登出雲端帳號（本機資料已保留）';
             state.feedbackWarn = false;
+            state.feedbackErr = false;
             renderSyncCard();
             toast('已登出雲端帳號，本機資料已保留', 'success');
             return { ok: true };
@@ -25559,6 +25794,13 @@
         function ensureSyncCard() {
           var card = document.getElementById('hjCloudSyncCard');
           if (card) return card;
+          var cHost = document.getElementById('hjSdCard1Cloud');
+          if (cHost) {
+            card = document.createElement('div');
+            card.id = 'hjCloudSyncCard';
+            cHost.appendChild(card);
+            return card;
+          }
           var secSys = document.getElementById('setSecSystem');
           if (!secSys) return null;
           card = document.createElement('div');
@@ -25578,8 +25820,10 @@
             pillTxt = '離線模式（資料暫存本機）';
           } else if (state.user) {
             if (state.syncStatus === 'syncing') { pillCls += ' is-syncing'; pillTxt = '⟳ 同步中...'; }
+            else if (state.syncStatus === 'error') { pillCls += ' is-error'; pillTxt = '❌ 同步失敗'; }
             else if (state.syncStatus === 'offline') { pillCls += ' is-offline'; pillTxt = '⚠ 離線暫存'; }
-            else { pillCls += ' is-synced'; pillTxt = '✓ 已同步'; }
+            else if (state.syncStatus === 'synced') { pillCls += ' is-synced'; pillTxt = '✓ 已同步'; }
+            else { pillCls += ' is-syncing'; pillTxt = '待同步'; }
           }
 
           var bodyHtml = '';
@@ -25593,6 +25837,18 @@
               ? '<img src="' + esc(avatarUrl) + '" alt="頭像" referrerpolicy="no-referrer" />'
               : esc(initial);
 
+            var countsHtml = '';
+            if (state.cloudCounts) {
+              var cc = state.cloudCounts;
+              countsHtml =
+                '<div class="hj-cs-counts">' +
+                  '<span class="hj-cs-cnt-tag' + (cc.profile ? ' is-ok' : '') + '">設定 ' + (cc.profile ? '✓' : '0') + '</span>' +
+                  '<span class="hj-cs-cnt-tag' + (cc.workout ? ' is-ok' : '') + '">訓練 ' + cc.workout + ' 筆</span>' +
+                  '<span class="hj-cs-cnt-tag' + (cc.diet ? ' is-ok' : '') + '">飲食 ' + cc.diet + ' 筆</span>' +
+                  '<span class="hj-cs-cnt-tag' + (cc.equip ? ' is-ok' : '') + '">筆記 ' + cc.equip + ' 筆</span>' +
+                '</div>';
+            }
+
             bodyHtml =
               '<div class="hj-cs-user-row">' +
                 '<div class="hj-cs-avatar">' + avatarHtml + '</div>' +
@@ -25601,6 +25857,7 @@
                   '<div class="hj-cs-user-sub">' + esc(emailTxt) + '</div>' +
                 '</div>' +
               '</div>' +
+              countsHtml +
               '<div class="hj-cs-acts">' +
                 '<button class="hj-cs-btn is-pri" data-hj-cs="syncNow" type="button">↻ 立即同步</button>' +
                 '<button class="hj-cs-btn" data-hj-cs="askRestore" type="button">⬇ 從雲端還原</button>' +
@@ -25632,11 +25889,14 @@
               '</details>';
           }
 
+          var msgCls = 'hj-cs-msg' + (state.feedbackErr ? ' is-err' : (state.feedbackWarn ? ' is-warn' : ''));
           var msgHtml = state.feedbackMsg
-            ? '<div class="hj-cs-msg' + (state.feedbackWarn ? ' is-warn' : '') + '">' + esc(state.feedbackMsg) + '</div>'
+            ? '<div class="' + msgCls + '">' + esc(state.feedbackMsg) + '</div>'
             : '';
 
-          var lastTxt = state.user ? ('最後同步：' + formatTimeHHMM(state.lastSyncAt)) : '支援 Supabase RLS 隱私隔離';
+          var lastTxt = state.user
+            ? ('最後確認同步：' + formatTimeHHMM(state.lastSyncAt))
+            : '支援 Supabase RLS 隱私隔離';
 
           card.innerHTML =
             '<div class="hj-cs-head">' +
@@ -25651,7 +25911,6 @@
             '</div>';
         }
 
-        /* Privacy Policy Modal (#privacy) */
         function openPrivacyModal() {
           var modal = document.getElementById('hjPrivacyModal');
           if (!modal) {
@@ -25690,7 +25949,6 @@
           }
         }
 
-        /* Restore Confirmation Modal (No browser confirm()) */
         function openRestoreModal() {
           var modal = document.getElementById('hjCloudRestoreModal');
           if (!modal) {
@@ -25767,23 +26025,33 @@
             });
             state.sdkStatus = 'ready';
 
+            /* 檢查 OAuth 回調 URL 是否帶有錯誤訊息 */
+            try {
+              var urlErr = String(window.location.search || '') + ' ' + String(window.location.hash || '');
+              var errMatch = urlErr.match(/error_description=([^&#]+)/i);
+              if (errMatch && errMatch[1]) {
+                state.feedbackMsg = '❌ 登入回調錯誤：' + decodeURIComponent(errMatch[1].replace(/\+/g, ' '));
+                state.feedbackErr = true;
+              }
+            } catch (e) {}
+
             state.client.auth.getSession().then(function (res) {
               var session = res && res.data ? res.data.session : null;
               state.user = session ? session.user : null;
-              cleanOAuthUrlParams();
+              if (session) cleanOAuthUrlParams();
               renderSyncCard();
               if (state.user && state.initialSyncedForUser !== state.user.id) {
                 state.initialSyncedForUser = state.user.id;
                 syncNow({ isInitial: true });
               }
-            }).catch(function () {
-              renderSyncCard();
+            }).catch(function (err) {
+              handleSyncFailure(err, false);
             });
 
             state.client.auth.onAuthStateChange(function (event, session) {
               var nextUser = session ? session.user : null;
               state.user = nextUser;
-              if (event === 'SIGNED_IN' && nextUser) {
+              if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && nextUser) {
                 cleanOAuthUrlParams();
                 if (state.initialSyncedForUser !== nextUser.id) {
                   state.initialSyncedForUser = nextUser.id;
@@ -25792,6 +26060,7 @@
               } else if (event === 'SIGNED_OUT') {
                 state.initialSyncedForUser = '';
                 state.syncStatus = 'idle';
+                state.cloudCounts = null;
               }
               renderSyncCard();
             });
@@ -25834,7 +26103,9 @@
         document.addEventListener('visibilitychange', function () {
           if (document.visibilityState === 'hidden' && state.user && state.client && Object.keys(state.dirtyKeys).length > 0) {
             state.dirtyKeys = {};
-            pushBucketsToCloud(state.user.id, collectLocalBuckets());
+            ensureValidSession().then(function (session) {
+              return pushBucketsToCloud(session.user.id, collectLocalBuckets());
+            }).catch(function () {});
           }
         });
         window.addEventListener('hashchange', function () {
@@ -25850,7 +26121,9 @@
               signedIn: !!state.user,
               email: state.user ? (state.user.email || '') : '',
               syncStatus: state.syncStatus,
-              lastSyncAt: state.lastSyncAt
+              lastSyncAt: state.lastSyncAt,
+              lastError: state.lastError,
+              cloudCounts: state.cloudCounts
             };
           },
           syncNow: function () { return syncNow({ manual: true }); },
@@ -25867,17 +26140,17 @@
             var st = HJ.CloudSync.getStatus();
             var modeTxt = st.signedIn ? ('已登入 ' + (st.email || '')) : '本機模式（免登入）';
             var sdkTxt = st.sdkStatus === 'ready' ? 'SDK 就緒' : (st.sdkStatus === 'loading' ? 'SDK 載入中' : '離線備援');
+            var hasErr = st.syncStatus === 'error' && !!st.lastError;
             rows.push({
               name: '雲端帳號同步 (Supabase Auth + 4 表 RLS)',
-              ok: !!(HJ.CloudSync && SUPABASE_URL.indexOf(PROJECT_REF) !== -1),
-              detail: '專案 ' + PROJECT_REF + ' · ' + sdkTxt + ' · ' + modeTxt
+              ok: !!(HJ.CloudSync && SUPABASE_URL.indexOf(PROJECT_REF) !== -1 && !hasErr),
+              detail: hasErr ? ('同步錯誤：' + st.lastError) : ('專案 ' + PROJECT_REF + ' · ' + sdkTxt + ' · ' + modeTxt)
             });
             return rows;
           };
           HJ.runSelfTest = HJ.runHealthCheck;
         }
 
-        /* Boot */
         renderSyncCard();
         if (window.location.hash === '#privacy') openPrivacyModal();
         loadSupabaseSdk().then(setupClient);
